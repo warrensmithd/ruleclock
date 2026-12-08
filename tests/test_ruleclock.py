@@ -197,3 +197,10 @@ def test_store_reads_from_worker_threads():
     with ThreadPoolExecutor(1) as ex:
         p = ex.submit(facts, S, "HLS", "mixtures_deadline", date(2028, 1, 30), TODAY).result()
     assert p["in_force"]["date"] == "May 19, 2028"
+
+
+def test_gate_reads_dates_however_the_model_writes_them():
+    for written in ("Jan. 31st, 2027", "January 31 2027", "31 January 2027", "2027-01-31"):
+        assert [d for d, _ in extract_dates(f"opens by {written}.")] == [date(2027, 1, 31)], written
+    r = gate.check(gate.render_facts(SRR) + " Most firms file by 15 Mar 2027.", SRR, S)
+    assert [v.kind for v in r.violations] == ["unsupported_date"]

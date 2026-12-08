@@ -13,8 +13,10 @@ from datetime import date, timedelta
 
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august",
           "september", "october", "november", "december"]
-_MONTH_RE = "|".join(m.capitalize() for m in MONTHS)
-DATE_RE = re.compile(rf"\b({_MONTH_RE})\s+(\d{{1,2}}),\s+(\d{{4}})\b")
+_MON = r"(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?"
+# "January 31, 2027", "Jan. 31st 2027", "31 January 2027"
+DATE_RE = re.compile(rf"\b{_MON}\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b", re.I)
+DMY_RE = re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+(?:of\s+)?{_MON},?\s+(\d{{4}})\b", re.I)
 ISO_RE = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b")
 RELATIVE_RE = re.compile(r"^(\d+)\s+days\s+after\s+(.+)$", re.I)
 
@@ -24,25 +26,33 @@ def fmt(d: date) -> str:
     return f"{MONTHS[d.month - 1].capitalize()} {d.day}, {d.year}"
 
 
-def parse_date(text: str) -> date | None:
-    text = text.strip()
-    m = DATE_RE.fullmatch(text)
-    if m:
-        return date(int(m.group(3)), MONTHS.index(m.group(1).lower()) + 1, int(m.group(2)))
-    m = ISO_RE.fullmatch(text)
-    if m:
-        return date(int(m.group(1)), int(m.group(2)), int(m.group(3)))
-    return None
+def _month(name: str) -> int:
+    return [m[:3] for m in MONTHS].index(name.lower()[:3]) + 1
+
+
+def _safe(y: str, mo: int, d: str) -> date | None:
+    try:
+        return date(int(y), mo, int(d))
+    except ValueError:  # e.g. "February 30": not a real date, so not a fact either
+        return None
 
 
 def extract_dates(text: str) -> list[tuple[date, str]]:
-    """Every written date in a text, with the exact words used."""
-    out = []
+    """Every written date in a text, in order, with the exact words used."""
+    found = []
     for m in DATE_RE.finditer(text):
-        out.append((date(int(m.group(3)), MONTHS.index(m.group(1).lower()) + 1, int(m.group(2))), m.group(0)))
+        found.append((m.start(), _safe(m.group(3), _month(m.group(1)), m.group(2)), m.group(0)))
+    for m in DMY_RE.finditer(text):
+        found.append((m.start(), _safe(m.group(3), _month(m.group(2)), m.group(1)), m.group(0)))
     for m in ISO_RE.finditer(text):
-        out.append((date(int(m.group(1)), int(m.group(2)), int(m.group(3))), m.group(0)))
-    return out
+        found.append((m.start(), _safe(m.group(1), int(m.group(2)), m.group(3)), m.group(0)))
+    return [(d, w) for _, d, w in sorted(found, key=lambda x: x[0]) if d]
+
+
+def parse_date(text: str) -> date | None:
+    text = text.strip()
+    hits = extract_dates(text)
+    return hits[0][0] if len(hits) == 1 and hits[0][1] == text else None
 
 
 @dataclass(frozen=True)
