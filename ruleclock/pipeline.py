@@ -34,7 +34,7 @@ RAW_SYSTEM = ("Answer the question using the regulatory notices inside <notices>
 
 def raw_prompt(store: Store, packet: dict, known_at: date) -> str:
     """The baseline most teams build: the model reads the notices itself, with no computed facts."""
-    q = f"Does the {packet['label'].lower()} requirement under the {packet['rule_name']} apply on {packet['on']}?"
+    q = question_for(packet)
     notices = [n for n in store.notices() if n.rule == packet["rule"] and n.published <= known_at]
     body = "\n\n".join(f"Notice {n.id}, published {n.published.isoformat()}, status: {n.action}\n{n.body}"
                         for n in sorted(notices, key=lambda n: n.published))
@@ -58,8 +58,14 @@ class Answer:
     attempts: list[Attempt] = field(default_factory=list)
 
 
+def question_for(packet: dict) -> str:
+    """One unambiguous wording for every mode: is it in effect on that day, not is that day the start."""
+    return (f"On {packet['on']}, is the requirement \"{packet['label']}\" under the {packet['rule_name']} "
+            f"already in effect? Answer yes or no first, then explain.")
+
+
 def prompt(packet: dict, question: str | None = None) -> str:
-    q = question or f"Does the {packet['label'].lower()} requirement apply on {packet['on']}?"
+    q = question or question_for(packet)
     return f"{q}\n\n<facts>{json.dumps(packet)}</facts>"
 
 

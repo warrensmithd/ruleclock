@@ -18,7 +18,7 @@ HEDGES = ("earlier of", "no later than", "at the latest", "whichever comes first
 # "opens" is deliberately absent: "Reporting opens July 1, 2027" is a claim.
 VERDICT_WORDS = ("appl", "in effect", "required", "in force", "already", "open by", "be open")
 PAST_MARKERS = ("previous", "originally", "earlier date", "was ", "replac", "moved", "delay", "extend",
-                "instead of", "rather than", "superseded", "no longer")
+                "instead of", "rather than", "superseded", "no longer", "pushed", "had set", "earlier notice")
 QUOTE_RE = re.compile(r"[\"“]([^\"”]+)[\"”]")
 ATTRIBUTION = ("says", "said", "states", "stated", "reads", "notice", "according to", "wrote", "provides")
 HYPOTHETICAL = ("would", "if adopted", "is adopted", "if it is adopted", "once adopted", "if the delay",
@@ -104,13 +104,13 @@ def check(answer: str, packet: dict, store: Store) -> GateResult:
                         f"Answer states {inf['no_later_than']} as a fixed date in: \"{s.rstrip('.')}\". "
                         f"It is only the latest possible date."))
 
-    # 4. A pending change is never described without its status, in that sentence or the next one
+    # 4. A pending change is never described without its status, within one sentence either side
     #    ("IER-2 would move the start to January 1, 2029. It is only provisional.").
     for p in packet["pending"]:
         pd = parse_date(p["text"]) if parse_date(p["text"]) else None
         words = STATUS_WORDS[p["status"]] + HYPOTHETICAL
         for i, s in enumerate(sents):
-            window = " ".join(sents[i:i + 2]).lower()
+            window = " ".join(sents[max(0, i - 1):i + 2]).lower()  # the sentence before, this one, the next
             if pd and pd in _claim_dates(s, packet) and not any(w in window for w in words):
                 r.violations.append(Violation(
                     "status_dropped",
@@ -120,7 +120,8 @@ def check(answer: str, packet: dict, store: Store) -> GateResult:
     for old in packet["superseded"]:
         od = parse_date(old["text"])
         for s in sents:
-            if od and od in _claim_dates(s, packet) and not any(m in s.lower() for m in PAST_MARKERS):
+            cites_old = old["notice"].lower() in s.lower()  # naming the replaced notice marks it as history
+            if od and od in _claim_dates(s, packet) and not cites_old and not any(m in s.lower() for m in PAST_MARKERS):
                 r.violations.append(Violation(
                     "stale_date",
                     f"Answer uses {old['text']}, which {inf['notice']} replaced, as if current: \"{s}\""))

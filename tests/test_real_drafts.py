@@ -205,3 +205,32 @@ def test_provisional_deal_called_a_proposal_is_caught():
     p = facts(S, "IER", "importer_monitoring_starts", date(2027, 6, 1), TODAY)
     text = "Monitoring starts January 1, 2027. A later notice, IER-2, exists. It proposes January 1, 2029."
     assert any(v.kind == "status_dropped" for v in gate.check(text, p, S).violations)
+
+
+def test_status_in_the_sentence_before_counts():
+    p = facts(S, "IER", "importer_monitoring_starts", date(2027, 6, 1), TODAY)
+    text = ("Yes. Under IER-1, monitoring starts January 1, 2027. A later notice, IER-2, is only provisional. "
+            "It proposes January 1, 2029.")
+    assert gate.check(text, p, S).passed
+
+
+@pytest.mark.parametrize("field_,on,text", [
+    ("substances_deadline", date(2026, 6, 1),
+     "Yes. The substances requirement already applied by June 1, 2026. Notice HLS-1 set the date for updated "
+     "substance labels and safety data sheets at January 19, 2026. Notice HLS-2 moved it four months later, to "
+     "May 19, 2026."),
+    ("mixtures_deadline", date(2028, 6, 1),
+     "Yes. The mixtures deadline is now May 19, 2028, after Notice HLS-2 pushed it back four months from "
+     "January 19, 2028. June 1, 2028 is after that date, so the requirement already applies by then."),
+])
+def test_replaced_date_told_as_history_passes(field_, on, text):
+    p = facts(S, "HLS", field_, on, TODAY)
+    r = gate.check(text, p, S)
+    assert r.passed, [v.detail for v in r.violations]
+
+
+def test_question_asks_in_effect_not_start_date():
+    from ruleclock.pipeline import question_for
+
+    q = question_for(facts(S, "SRR", "reporting_opens", date(2027, 7, 1), TODAY))
+    assert q.startswith("On July 1, 2027, is the requirement") and "already in effect" in q
