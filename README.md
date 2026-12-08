@@ -1,0 +1,109 @@
+# Ruleclock
+
+Regulatory dates as data. A model explains a rule in plain English; code decides when it applies. **A rule has a start date. The model may explain it, never move it.**
+
+Regulations rarely say "July 1". They say "the earlier of January 31, 2027 or 60 days after the effective date of a revised rule", and they get delayed, proposed, provisionally agreed and replaced. A language model summarizing that will often turn a ceiling into a fixed date, treat a proposal as law, or keep quoting a date that was replaced. Ruleclock keeps every date in a store, computes the answer in code, and checks the model's wording before it goes out.
+
+All notices in `notices/` are fictional. Agencies, rules and dates are invented, though the patterns come from real rulemaking.
+
+## What the demo shows
+
+Ask whether a requirement applies on a date. Ruleclock builds a facts packet in code, asks the model to explain it, and runs the reply through a gate. A reply that moves a date, drops a condition or hides a status is sent back once with the reasons. If the repair fails, the code-written facts go out instead.
+
+```text
+$ ruleclock ask SRR reporting_opens --on 2027-01-31 --known-at 2026-12-08 --simulate collapse
+Attempt 1 blocked:
+  - Answer drops the condition '60 days after the effective date of a revised rule'. The rule says:
+    the earlier of January 31, 2027 or 60 days after the effective date of a revised rule.
+  - Answer states January 31, 2027 as a fixed date in: "Substance Reporting Rule, reporting period
+    opens: January 31, 2027". It is only the latest possible date.
+
+[repair] Substance Reporting Rule, reporting period opens: the earlier of January 31, 2027 or 60 days
+after the effective date of a revised rule (SRR-2, final), so no later than January 31, 2027. On
+January 31, 2027, it applies. This replaced the previous date of July 1, 2026 (SRR-1). A proposed
+change (SRR-3) would set July 1, 2027, but it is not in force.
+```
+
+`--simulate` forces the mistakes real models make on the first draft: `collapse`, `promote`, `stale`, `invent`, or `stubborn` (which also fails the repair, so the facts go out).
+
+## Run it
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"                 # add ,anthropic or ,openai for a real model; ,mcp for the server
+cp .env.example .env                    # set RULECLOCK_PROVIDER and your key
+set -a && source .env && set +a
+
+ruleclock rules
+ruleclock history SRR
+ruleclock ask IER importer_monitoring_starts --on 2027-06-01
+pytest
+```
+
+`RULECLOCK_PROVIDER=mock` runs offline. The mock writes the facts back in plain sentences; use it for tests, not for judging how a real model behaves.
+
+## Talk to it from Claude Desktop
+
+```bash
+pip install -e ".[mcp]"
+```
+
+Add this to Claude Desktop's MCP config, with the path to your clone:
+
+```json
+{
+  "mcpServers": {
+    "ruleclock": {
+      "command": "python",
+      "args": ["-m", "ruleclock.mcp_server"],
+      "cwd": "/path/to/ruleclock"
+    }
+  }
+}
+```
+
+Then ask: "Does importer monitoring under the Import Emissions Rule apply on June 1, 2027?"
+
+The client's model writes the final reply, outside Ruleclock's control. So the server returns answers the gate has already checked, and exposes the gate as a tool: `verify_answer` lets the client check its own draft before replying.
+
+| Tool | What it does |
+| --- | --- |
+| `list_rules` | Rules and the dated fields their notices set |
+| `rule_history` | Every notice that changed a rule, with its status |
+| `check_date` | Does a requirement apply on a date? A gate-checked answer plus its facts |
+| `verify_answer` | Checks a drafted reply and lists every violation |
+
+## How an answer is made
+
+1. **Ingest.** Each notice is Markdown with front matter: rule, status, publication date and the effects it states. Ingest refuses a notice whose stated effect is not written, word for word, in its own text.
+2. **Store.** Each rule is kept as dated versions in SQLite. Only a final notice changes what is in force. Proposed and provisional notices stay pending; a policy statement changes nothing.
+3. **Compute.** Code parses each date expression (a date, "N days after" an event, "the earlier of" or "the later of") and works out what applies on the asked day, including when part of the rule still waits on an event.
+4. **Explain.** The model gets the facts packet and writes three sentences or fewer.
+5. **Gate.** Deterministic checks: no date the sources lack, the date in force is stated, "the earlier of" keeps both terms and isn't stated as fixed, a pending change always carries its status, a replaced date appears only as history, and any quotation matches a notice.
+6. **Repair or fall back.** One retry with the violations as feedback, then the code-written facts.
+
+## Layout
+
+| Path | Purpose |
+| --- | --- |
+| `notices/` | Fictional notices: a delay with "the earlier of", a proposal, a provisional deal, an extension and a policy statement |
+| `ruleclock/notices.py` | Ingest and provenance check |
+| `ruleclock/dates.py` | Date expressions: parse and evaluate |
+| `ruleclock/store.py` | SQLite store of notices and effects |
+| `ruleclock/query.py` | The as-of query and the facts packet |
+| `ruleclock/gate.py` | Gate checks and the code-written fallback |
+| `ruleclock/pipeline.py` | Prompt, gate, repair loop and simulated mistakes |
+| `ruleclock/mcp_server.py` | MCP tools |
+| `ruleclock/cli.py` | Command line |
+
+## Guardrails
+
+- Dates, statuses and citations come from code reading the notices, never from the model.
+- A notice's status comes from its metadata, never from its wording.
+- Every violation names the exact words that are wrong and the fact they contradict.
+
+## Next
+
+- Ingest live notices from a public rulemaking API, keeping the same provenance check
+- Recorded runs against hosted models, with the share of first drafts the gate blocks
+- Events: record when a "revised rule" takes effect, so open conditions resolve on their own
