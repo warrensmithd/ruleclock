@@ -28,6 +28,19 @@ Use only the facts inside <facts>. Rules:
 # A baseline with no rules about dates: how often does the model slip when nobody tells it how?
 NAIVE_SYSTEM = "Answer the question using the facts inside <facts>. Be brief and use plain words."
 
+RAW_SYSTEM = ("Answer the question using the regulatory notices inside <notices>. "
+              "Be brief and use plain words.")
+
+
+def raw_prompt(store: Store, packet: dict, known_at: date) -> str:
+    """The baseline most teams build: the model reads the notices itself, with no computed facts."""
+    q = f"Does the {packet['label'].lower()} requirement under the {packet['rule_name']} apply on {packet['on']}?"
+    notices = [n for n in store.notices() if n.rule == packet["rule"] and n.published <= known_at]
+    body = "\n\n".join(f"Notice {n.id}, published {n.published.isoformat()}, status: {n.action}\n{n.body}"
+                        for n in sorted(notices, key=lambda n: n.published))
+    return f"{q} Today is {packet['known_at']}.\n\n<notices>\n{body}\n</notices>"
+
+
 SIMULATIONS = ("collapse", "promote", "stale", "invent", "stubborn")
 
 

@@ -81,7 +81,8 @@ cp .env.example .env                    # RULECLOCK_PROVIDER=anthropic plus your
 set -a && source .env && set +a
 python bench/run.py --runs 3
 python bench/summarize.py bench/results-<date>.json
-python bench/run.py --runs 3 --prompt naive          # baseline: no rules about dates in the prompt
+python bench/run.py --runs 3 --prompt naive          # computed facts, but no rules about dates in the prompt
+python bench/run.py --runs 3 --prompt raw            # no computed facts: the model reads the notices itself
 python bench/rescore.py bench/results-<date>.json    # re-check recorded drafts after a gate change, no model calls
 ```
 

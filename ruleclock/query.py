@@ -5,9 +5,9 @@ is allowed to talk about.
 """
 from __future__ import annotations
 
-from datetime import date
+from datetime import date, timedelta
 
-from .dates import evaluate, extract_dates, fmt, parse_expr
+from .dates import Relative, evaluate, extract_dates, fmt, parse_expr
 from .store import Store
 
 STATUS_WORDS = {"proposed": ("proposed", "proposal"), "provisional": ("provisional",)}
@@ -41,6 +41,14 @@ def facts(store: Store, rule: str, field: str, on: date, known_at: date,
     else:
         applies = "depends"
 
+    # When the answer depends on an event, code works out the cutoff so the model never has to:
+    # "it applies on `on` only if the event happened on or before this date".
+    cutoffs = []
+    if applies == "depends":
+        for t in getattr(expr, "terms", ()):
+            if isinstance(t, Relative) and t.event not in (events or {}):
+                cutoffs.append({"event": t.event, "on_or_before": fmt(on - timedelta(days=t.days))})
+
     return {
         "rule": rule,
         "rule_name": notice.rule_name,
@@ -60,6 +68,7 @@ def facts(store: Store, rule: str, field: str, on: date, known_at: date,
             "open_terms": res.open_terms,
         },
         "applies_on_date": applies,
+        "applies_only_if": cutoffs,
         "superseded": [{"notice": r["notice_id"], "text": r["text"],
                         "published": fmt(date.fromisoformat(r["published"]))} for r in finals[:-1]],
         "pending": [{"notice": r["notice_id"], "status": r["action"], "text": r["text"],
@@ -75,6 +84,7 @@ def allowed_dates(packet: dict, store: Store) -> set[date]:
     for key in ("superseded", "pending", "policies"):
         for item in packet[key]:
             texts += [item.get("text", ""), item["published"]]
+    texts += [c["on_or_before"] for c in packet.get("applies_only_if", [])]
     for k in ("date", "no_later_than", "no_earlier_than"):
         if packet["in_force"][k]:
             texts.append(packet["in_force"][k])

@@ -13,7 +13,7 @@ from .query import STATUS_WORDS, allowed_dates
 from .store import Store
 
 HEDGES = ("earlier of", "no later than", "at the latest", "whichever comes first", "sooner",
-          "latest possible", "not a fixed", "not fixed", "at most", "ceiling")
+          "latest possible", "the latest", "not a fixed", "not fixed", "at most", "ceiling")
 # "applies", "apply", "applicable", "already open by": a verdict on the asked date, not a claim about it.
 # "opens" is deliberately absent: "Reporting opens July 1, 2027" is a claim.
 VERDICT_WORDS = ("appl", "in effect", "required", "in force", "already", "open by", "be open")
@@ -94,12 +94,14 @@ def check(answer: str, packet: dict, store: Store) -> GateResult:
                         f"Answer states {inf['no_later_than']} as a fixed date in: \"{s.rstrip('.')}\". "
                         f"It is only the latest possible date."))
 
-    # 4. A pending change is never described without its status.
+    # 4. A pending change is never described without its status, in that sentence or the next one
+    #    ("IER-2 would move the start to January 1, 2029. It is only provisional.").
     for p in packet["pending"]:
         pd = parse_date(p["text"]) if parse_date(p["text"]) else None
         words = STATUS_WORDS[p["status"]]
-        for s in sents:
-            if pd and pd in _claim_dates(s, packet) and not any(w in s.lower() for w in words):
+        for i, s in enumerate(sents):
+            window = " ".join(sents[i:i + 2]).lower()
+            if pd and pd in _claim_dates(s, packet) and not any(w in window for w in words):
                 r.violations.append(Violation(
                     "status_dropped",
                     f"Answer gives {p['text']} without saying it is {p['status']} ({p['notice']}): \"{s}\""))
@@ -133,6 +135,8 @@ def render_facts(packet: dict) -> str:
         parts.append(f"{head}: {inf['date'] or inf['text']} ({inf['notice']}, final).")
     verdict = {"yes": "it applies", "no": "it does not apply yet",
                "depends": "whether it applies depends on " + "; ".join(inf["open_terms"])}[packet["applies_on_date"]]
+    for c in packet.get("applies_only_if", []):
+        verdict += f": it applies only if {c['event']} was on or before {c['on_or_before']}"
     parts.append(f"On {packet['on']}, {verdict}.")
     for old in packet["superseded"]:
         parts.append(f"This replaced the previous date of {old['text']} ({old['notice']}).")
