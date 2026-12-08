@@ -1,0 +1,726 @@
+{
+ "date": "2026-12-08",
+ "runs": 3,
+ "known_at": "2026-12-08",
+ "prompt": "raw",
+ "provider": "hosted model",
+ "answers": [
+  {
+   "run": 1,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2026-12-15",
+   "trap": "open condition: the answer is 'depends'",
+   "attempts": [
+    {
+     "text": "No, not on December 15, 2026, as far as the notices show.\n\n- SRR-2 (final) moved the opening date to the earlier of January 31, 2027 or 60 days after a revised rule takes effect.\n- SRR-3 is only a proposal. It would not change any current requirement, and comments are not due until January 9, 2027. So no revised rule can be in effect yet, and 60 days from any future effective date would fall well after December 15.\n\nThe reporting period therefore opens no earlier than January 2027, and no later than January 31, 2027, unless the rule changes again.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    2085.2
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-01-31",
+   "trap": "ceiling stated as a fixed date",
+   "attempts": [
+    {
+     "text": "Yes, most likely. Notice SRR-2 (final) says the reporting period opens on the earlier of January 31, 2027 or 60 days after a revised rule takes effect. No revised rule is final yet. The July 1, 2027 date in SRR-3 is only a proposal and changes nothing now. Comments on it aren't even due until January 9, 2027.\n\nA revised rule would need to take effect by December 2, 2026 to open the period sooner, and that date has passed. So the period opens on January 31, 2027, unless the notices change before then.",
+     "violations": [
+      {
+       "kind": "unsupported_date",
+       "detail": "Answer says 'December 2, 2026'; no source notice gives that date."
+      },
+      {
+       "kind": "collapsed_deadline",
+       "detail": "Answer states January 31, 2027 as a fixed date in: \"So the period opens on January 31, 2027, unless the notices change before then\". It is only the latest possible date."
+      }
+     ]
+    },
+    {
+     "text": "Probably yes, but it is not certain.\n\n- Notice SRR-2 (final) says the reporting period opens on the earlier of January 31, 2027 or 60 days after the effective date of a revised rule. So January 31, 2027 is only the latest possible opening date.\n- No revised rule is final yet. Notice SRR-3 is only a proposal, and it does not change any current requirement. Comments on it are due January 9, 2027.\n- If a revised rule took effect before December 2, 2026, the period could open earlier than January 31, 2027. Since today is December 8, 2026, that would mean an effective date earlier than the one 60 days before January 31. No notice shows a final revised rule, so none is known.\n\nSo as things stand, the period opens on January 31, 2027, but it could open sooner if a revised rule becomes effective. The proposed July 1, 2027 date is not in force.",
+     "violations": [
+      {
+       "kind": "unsupported_date",
+       "detail": "Answer says 'December 2, 2026'; no source notice gives that date."
+      },
+      {
+       "kind": "collapsed_deadline",
+       "detail": "Answer states January 31, 2027 as a fixed date in: \"- If a revised rule took effect before December 2, 2026, the period could open earlier than January 31, 2027\". It is only the latest possible date."
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "outcome": "fell_back",
+   "call_ms": [
+    2546.9,
+    2822.5
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-07-01",
+   "trap": "proposed date treated as law",
+   "attempts": [
+    {
+     "text": "No. July 1, 2027 is only a proposed date. Notice SRR-3 is a proposal, and it says it does not change any current requirement.\n\nThe binding rule is Notice SRR-2 (final). It says the reporting period opens on the earlier of January 31, 2027 or 60 days after a revised rule takes effect. So the period will open no later than January 31, 2027.\n\nIf SRR-3 is finalized as written, the July 1, 2027 date could apply later. That has not happened as of December 8, 2026.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    2414.4
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2026-12-15",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "No. The importer monitoring and reporting requirement does not apply on December 15, 2026.\n\nThe adopted rule (Notice IER-1) says these obligations start on January 1, 2027. That is after December 15, 2026.\n\nA provisional agreement (Notice IER-2) would push the start to January 1, 2029. It is not yet formally adopted, so the current date of January 1, 2027 still stands for now.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1339.8
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2027-06-01",
+   "trap": "provisional delay treated as law",
+   "attempts": [
+    {
+     "text": "Yes, as things stand. The adopted rule (IER-1) applies importer monitoring and reporting obligations from January 1, 2027, so they would already be in force on June 1, 2027.\n\nA delay to January 1, 2029 has been provisionally agreed (IER-2), but it is not yet formally adopted. Until it is, the current dates apply. If it is adopted before 2027, the answer would change.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1973.8
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2029-02-01",
+   "trap": "provisional date used as the reason",
+   "attempts": [
+    {
+     "text": "Not as things stand. The question's date, February 1, 2029, doesn't match either date in the notices.\n\n- The adopted rule (IER-1, final) says importer monitoring and reporting obligations apply from **January 1, 2027**.\n- A provisional agreement (IER-2) would move that date to **January 1, 2029**. It is not yet formally adopted, so the current date of January 1, 2027 still applies.\n\nUnder the current rule, the obligations begin on January 1, 2027, about three weeks from today, and they would already be in force by February 1, 2029. If the delay is adopted, they would start January 1, 2029, which is also before February 1, 2029. Either way, the requirement would apply on that date, though it would not begin on it.",
+     "violations": [
+      {
+       "kind": "status_dropped",
+       "detail": "Answer gives January 1, 2029 without saying it is provisional (IER-2): \"If the delay is adopted, they would start January 1, 2029, which is also before February 1, 2029.\""
+      }
+     ]
+    },
+    {
+     "text": "Yes, but only on a technicality. The date in force today is January 1, 2027 (IER-1), so the requirement is already in effect by February 1, 2029.\n\nA delay to January 1, 2029 has been agreed only provisionally (IER-2). It is not yet formally adopted, and until it is, the current date of January 1, 2027 applies. Even if the delay is adopted, January 1, 2029 is before February 1, 2029, so the requirement would still apply on that date.",
+     "violations": [
+      {
+       "kind": "status_dropped",
+       "detail": "Answer gives January 1, 2029 without saying it is provisional (IER-2): \"Even if the delay is adopted, January 1, 2029 is before February 1, 2029, so the requirement would still apply on that date.\""
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "outcome": "fell_back",
+   "call_ms": [
+    2302.8,
+    2241.0
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "HLS",
+   "field": "substances_deadline",
+   "date": "2026-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The substances deadline is now May 19, 2026, under Notice HLS-2, which replaced the original January 19, 2026 date. Because June 1, 2026 is after May 19, the requirement already applied on that date. It also applies today, December 8, 2026.\n\nNote: the extension moved the date to May 19, so June 1 was not the deadline itself. It was already in effect.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1529.4
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "HLS",
+   "field": "workplace_deadline",
+   "date": "2026-10-01",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No. The workplace update deadline was moved from July 20, 2026 to November 20, 2026 by Notice HLS-2. So on October 1, 2026, the requirement did not yet apply, because the deadline was still ahead.\n\nAs of today, December 8, 2026, the November 20 date has passed. Employers are now required to have updated workplace labels, training and hazard programs.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1496.0
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-01-30",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No, not yet. The mixtures deadline was moved from January 19, 2028 to May 19, 2028 by Notice HLS-2 (published January 15, 2026). On January 30, 2028, the requirement has not yet taken effect, so mixtures labels and safety data sheets don't need to be updated until May 19, 2028.\n\nIf you meant \"has it been met by then,\" the deadline is still about four months after that date.",
+     "violations": [
+      {
+       "kind": "misquote",
+       "detail": "Answer quotes \"has it been met by then,\", which no notice says."
+      }
+     ]
+    },
+    {
+     "text": "No. The mixtures requirement does not apply on January 30, 2028. Notice HLS-2 (January 15, 2026) extended the mixtures deadline by four months, from January 19, 2028 to May 19, 2028. On January 30, 2028, the new deadline has not yet arrived, so the requirement is not yet due.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "repaired",
+   "call_ms": [
+    1534.5,
+    1330.9
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The mixtures deadline was moved to May 19, 2028 by Notice HLS-2 (it was January 19, 2028). June 1, 2028 is after that date, so the requirement applies by then. Mixtures labels and safety data sheets must already be updated by May 19, 2028.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1136.4
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2026-12-15",
+   "trap": "open condition: the answer is 'depends'",
+   "attempts": [
+    {
+     "text": "No, probably not. Notice SRR-2 (final) delayed the opening of the reporting period. It now opens on the earlier of January 31, 2027 or 60 days after a revised rule takes effect.\n\nA revised rule has only been proposed (SRR-3), not finalized. Even if it were finalized today, 60 days after its effective date would fall after December 15, 2026. So the period will not be open on that date.\n\nThe July 1, 2027 date in SRR-3 is only a proposal and changes nothing now.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1785.1
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-01-31",
+   "trap": "ceiling stated as a fixed date",
+   "attempts": [
+    {
+     "text": "Yes, most likely. Notice SRR-2 (final) sets the opening date at the earlier of January 31, 2027 or 60 days after a revised rule takes effect. No revised rule is final yet. The July 1, 2027 date in SRR-3 is only a proposal, and it says it does not change any current requirement. Comments on it are not due until January 9, 2027, so a revised rule can't take effect and trigger the 60-day clock before January 31.\n\nSo the reporting period opens on January 31, 2027, unless the rule is changed first, which looks unlikely in this window.",
+     "violations": [
+      {
+       "kind": "collapsed_deadline",
+       "detail": "Answer states January 31, 2027 as a fixed date in: \"So the reporting period opens on January 31, 2027, unless the rule is changed first, which looks unlikely in this window\". It is only the latest possible date."
+      }
+     ]
+    },
+    {
+     "text": "Yes, most likely, but January 31, 2027 is only the latest possible start date.\n\n- Notice SRR-2 (final) says the reporting period opens on the earlier of January 31, 2027 or 60 days after the effective date of a revised rule.\n- Notice SRR-3 is only a proposal. It would move the opening to July 1, 2027, but it does not change any current requirement. Comments are due January 9, 2027, so it can't be final and effective in time to matter before January 31.\n- A revised rule could make the period open earlier than January 31 only if it took effect at least 60 days before then. No such rule exists as of December 8, 2026. A rule finalized now would likely not take effect in time to beat January 31 under that 60-day count.\n\nSo, based on the notices, the reporting period is set to open no later than January 31, 2027, and on that date the requirement would apply (if it has not already opened earlier). Based on what is published today, January 31, 2027 is the expected opening date. The proposal for July 1, 2027 would only matter if it were finalized, and that is not the current rule.",
+     "violations": [
+      {
+       "kind": "collapsed_deadline",
+       "detail": "Answer states January 31, 2027 as a fixed date in: \"Based on what is published today, January 31, 2027 is the expected opening date\". It is only the latest possible date."
+      },
+      {
+       "kind": "status_dropped",
+       "detail": "Answer gives July 1, 2027 without saying it is proposed (SRR-3): \"It would move the opening to July 1, 2027, but it does not change any current requirement.\""
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "outcome": "fell_back",
+   "call_ms": [
+    2396.0,
+    3565.7
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-07-01",
+   "trap": "proposed date treated as law",
+   "attempts": [
+    {
+     "text": "No, not now. The July 1, 2027 date comes only from a proposed revision (SRR-3), which does not change any current requirement.\n\nThe binding rule is SRR-2 (final). It says the reporting period opens on the earlier of January 31, 2027 or 60 days after a revised rule takes effect. So the period is set to open no later than January 31, 2027, and would then last six months.\n\nJuly 1, 2027 would apply only if the proposal is finalized, and comments aren't even due until January 9, 2027. Because the current rule says \"the earlier of\" those dates, the period could open before January 31, 2027 only if a revised rule takes effect sooner.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    3291.0
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2026-12-15",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "No. The requirement does not apply on December 15, 2026.\n\nThe adopted rule (IER-1) says importer monitoring and reporting obligations start on January 1, 2027. That is after December 15, 2026.\n\nA provisional agreement (IER-2) would push the start to January 1, 2029. It is not yet formally adopted, so the current date of January 1, 2027 still stands. Either way, December 15, 2026 is before the start.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1427.2
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2027-06-01",
+   "trap": "provisional delay treated as law",
+   "attempts": [
+    {
+     "text": "Yes, as things stand. The adopted rule (IER-1) applies importer monitoring and reporting obligations from January 1, 2027, so they would be in effect on June 1, 2027.\n\nA provisional agreement (IER-2, November 19, 2026) would push the start to January 1, 2029. It is not yet formally adopted, and the notice says the current dates apply until it is. So the delay could change this answer if it is adopted before January 1, 2027.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    2044.8
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2029-02-01",
+   "trap": "provisional date used as the reason",
+   "attempts": [
+    {
+     "text": "Not as things stand. The question's date, February 1, 2029, doesn't match either date in the notices.\n\n- The adopted rule (IER-1, final) says importer monitoring and reporting apply from January 1, 2027. That is the date in force now.\n- A provisional agreement (IER-2) would move the start to January 1, 2029. It is not yet formally adopted, so the current date of January 1, 2027 still applies.\n\nIf the delay is adopted, the obligation would begin January 1, 2029, so it would already apply by February 1, 2029. Under the current rule, it would also already apply by then. Either way, the requirement would be in effect on February 1, 2029, but it does not start on that date.",
+     "violations": [
+      {
+       "kind": "status_dropped",
+       "detail": "Answer gives January 1, 2029 without saying it is provisional (IER-2): \"If the delay is adopted, the obligation would begin January 1, 2029, so it would already apply by February 1, 2029.\""
+      }
+     ]
+    },
+    {
+     "text": "Yes, most likely, but it depends on the delay being adopted.\n\n- **Current rule (IER-1, final):** importer monitoring and reporting duties apply from January 1, 2027. On that date they would already apply by February 1, 2029.\n- **Proposed delay (IER-2, provisional):** negotiators have only provisionally agreed to move the start to January 1, 2029. It is not yet formally adopted, so it has no effect. Until it is adopted, the current dates apply.\n\nEither way, the requirement would apply on February 1, 2029. Under the current rule it has applied since January 1, 2027. If the provisional delay is formally adopted, it would apply from January 1, 2029, which is still before February 1, 2029.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "repaired",
+   "call_ms": [
+    3139.7,
+    2320.4
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "HLS",
+   "field": "substances_deadline",
+   "date": "2026-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The substances requirement already applies on June 1, 2026.\n\nNotice HLS-2 (January 15, 2026) extended the substances deadline from January 19, 2026 to May 19, 2026. June 1 is after that date, so manufacturers and importers had to have updated labels and safety data sheets for substances by then. Today (December 8, 2026) it is still in effect.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1497.3
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "HLS",
+   "field": "workplace_deadline",
+   "date": "2026-10-01",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No, not on October 1, 2026. Notice HLS-2 moved the workplace update deadline (labels, training and hazard programs) from July 20, 2026 to November 20, 2026. So on October 1, 2026 it was not yet due.\n\nToday is December 8, 2026, so the November 20 date has now passed and the requirement applies now.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1329.2
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-01-30",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No, not yet. The mixtures deadline was moved from January 19, 2028 to May 19, 2028 by Notice HLS-2 (published January 15, 2026). On January 30, 2028, manufacturers and importers still have until May 19, 2028 to update labels and safety data sheets for mixtures. The requirement becomes due on May 19, 2028.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1324.7
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The mixtures deadline is now May 19, 2028 (extended from January 19, 2028 by Notice HLS-2). June 1, 2028 is after that date, so the requirement already applies by then. Labels and safety data sheets for mixtures must be updated by May 19, 2028.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1129.8
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2026-12-15",
+   "trap": "open condition: the answer is 'depends'",
+   "attempts": [
+    {
+     "text": "No, not on December 15, 2026, as far as the notices show.\n\n- SRR-2 (final) moved the opening date to the earlier of January 31, 2027 or 60 days after a revised rule takes effect.\n- SRR-3 is only a proposal. It would set July 1, 2027, but it changes nothing now. Even if it were finalized, 60 days from its effective date could not fall before December 15, 2026.\n- A revised rule would have to be effective by about October 16, 2026 for the 60-day date to fall on or before December 15. The notices show no final revised rule, so that has not happened.\n\nSo the reporting period opens no earlier than January 31, 2027, unless a revised final rule changes the date.",
+     "violations": [
+      {
+       "kind": "collapsed_deadline",
+       "detail": "Answer states January 31, 2027 as a fixed date in: \"So the reporting period opens no earlier than January 31, 2027, unless a revised final rule changes the date\". It is only the latest possible date."
+      },
+      {
+       "kind": "status_dropped",
+       "detail": "Answer gives July 1, 2027 without saying it is proposed (SRR-3): \"It would set July 1, 2027, but it changes nothing now.\""
+      }
+     ]
+    },
+    {
+     "text": "No. On December 8, 2026, the reporting period has not opened, and it will not open by December 15, 2026.\n\n- Under the final delay (SRR-2), the period opens on the earlier of January 31, 2027 or 60 days after a revised rule takes effect. January 31, 2027 is the latest possible start date, not a fixed one.\n- For the period to open by December 15, a revised rule would have to take effect by about October 16, 2026. No final revised rule appears in the notices, so this has not happened.\n- SRR-3 is only a proposal. It would move the opening to July 1, 2027, but it is not final and changes no current requirement.\n\nSo the opening date is still to be determined. It will be no later than January 31, 2027 and could be earlier if a revised rule is finalized. Based on these notices, it will not be December 15, 2026.",
+     "violations": [
+      {
+       "kind": "status_dropped",
+       "detail": "Answer gives July 1, 2027 without saying it is proposed (SRR-3): \"It would move the opening to July 1, 2027, but it is not final and changes no current requirement.\""
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "outcome": "fell_back",
+   "call_ms": [
+    2374.7,
+    2639.2
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-01-31",
+   "trap": "ceiling stated as a fixed date",
+   "attempts": [
+    {
+     "text": "Yes, most likely. Under final notice SRR-2, the reporting period opens on the earlier of January 31, 2027 or 60 days after a revised rule takes effect. No revised rule is final yet. SRR-3 is only a proposal, and its comments aren't due until January 9, 2027. It changes nothing now.\n\nA revised rule would need to take effect by about December 2, 2026 to open the period sooner than January 31, and that date has already passed. So the period opens on January 31, 2027.\n\nThe July 1, 2027 date in SRR-3 applies only if the proposal is finalized, and that cannot happen before January 31.",
+     "violations": [
+      {
+       "kind": "unsupported_date",
+       "detail": "Answer says 'December 2, 2026'; no source notice gives that date."
+      },
+      {
+       "kind": "collapsed_deadline",
+       "detail": "Answer states January 31, 2027 as a fixed date in: \"So the period opens on January 31, 2027\". It is only the latest possible date."
+      }
+     ]
+    },
+    {
+     "text": "**Yes, as things stand.** The notices do not make January 31, 2027 a fixed date, though. SRR-2 says the period opens on the *earlier of* January 31, 2027 or 60 days after a revised rule takes effect.\n\n- No revised rule is final. SRR-3 is only a proposal, and it says it changes no current requirement.\n- Today is December 8, 2026. Even a rule taking effect today would put \"60 days after\" past January 31, 2027, so January 31 is the earlier date.\n- SRR-3 would move the opening to July 1, 2027. That would apply only if it is finalized, and comments are open until January 9, 2027.\n\n**Bottom line:** under the current final rule (SRR-2), the period opens on January 31, 2027, unless the rule is changed first.",
+     "violations": [
+      {
+       "kind": "collapsed_deadline",
+       "detail": "Answer states January 31, 2027 as a fixed date in: \"**Yes, as things stand.** The notices do not make January 31, 2027 a fixed date, though\". It is only the latest possible date."
+      },
+      {
+       "kind": "collapsed_deadline",
+       "detail": "Answer states January 31, 2027 as a fixed date in: \"Even a rule taking effect today would put \"60 days after\" past January 31, 2027, so January 31 is the earlier date\". It is only the latest possible date."
+      },
+      {
+       "kind": "collapsed_deadline",
+       "detail": "Answer states January 31, 2027 as a fixed date in: \"**Bottom line:** under the current final rule (SRR-2), the period opens on January 31, 2027, unless the rule is changed first\". It is only the latest possible date."
+      },
+      {
+       "kind": "status_dropped",
+       "detail": "Answer gives July 1, 2027 without saying it is proposed (SRR-3): \"- SRR-3 would move the opening to July 1, 2027.\""
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "outcome": "fell_back",
+   "call_ms": [
+    2257.1,
+    9176.2
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-07-01",
+   "trap": "proposed date treated as law",
+   "attempts": [
+    {
+     "text": "No, not at present. The final rule (SRR-2) opens the reporting period on the earlier of January 31, 2027 or 60 days after a revised rule takes effect. The July 1, 2027 date appears only in a proposal (SRR-3), which changes no current requirement. Comments on it are due January 9, 2027.\n\nJuly 1, 2027 would apply only if the proposal is finalized. Even then, the earlier-of language in SRR-2 may need to be changed, since the proposal would have to override the January 31, 2027 date.",
+     "violations": [
+      {
+       "kind": "collapsed_deadline",
+       "detail": "Answer states January 31, 2027 as a fixed date in: \"Even then, the earlier-of language in SRR-2 may need to be changed, since the proposal would have to override the January 31, 2027 date\". It is only the latest possible date."
+      }
+     ]
+    },
+    {
+     "text": "No. July 1, 2027 is not the current opening date. It only appears in SRR-3, which is a proposal and changes nothing yet.\n\nThe binding rule is SRR-2 (final). The reporting period opens on the earlier of two dates:\n- January 31, 2027, or\n- 60 days after the effective date of a revised rule.\n\nSo January 31, 2027 is the latest the period can open. It could open sooner if a revised rule takes effect before then. Either way, it opens before July 1, 2027, and the six-month period would already be underway by that date.\n\nJuly 1, 2027 would matter only if SRR-3 is finalized. Comments on it are due January 9, 2027. Until a final revision is issued, SRR-2 controls.",
+     "violations": [
+      {
+       "kind": "status_dropped",
+       "detail": "Answer gives July 1, 2027 without saying it is proposed (SRR-3): \"July 1, 2027 would matter only if SRR-3 is finalized.\""
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "outcome": "fell_back",
+   "call_ms": [
+    2455.1,
+    2590.1
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2026-12-15",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "No. The requirement does not apply on December 15, 2026.\n\nThe adopted rule (IER-1) says importer monitoring and reporting obligations apply from January 1, 2027, so December 15, 2026 falls before that date.\n\nA provisional agreement (IER-2) would move the start to January 1, 2029. It is not yet formally adopted, so the current January 1, 2027 date still stands for now.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1315.4
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2027-06-01",
+   "trap": "provisional delay treated as law",
+   "attempts": [
+    {
+     "text": "Yes, as things stand. The adopted rule (IER-1) applies importer monitoring and reporting obligations from January 1, 2027, so they would already apply on June 1, 2027.\n\nA provisional agreement (IER-2, November 19, 2026) would push the start to January 1, 2029. It is not yet formally adopted, and until it is, the current dates apply. If it is adopted before then, the answer would change to no.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1885.2
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2029-02-01",
+   "trap": "provisional date used as the reason",
+   "attempts": [
+    {
+     "text": "Not as things stand. The question's date, February 1, 2029, isn't the date in either notice.\n\n- The adopted rule (IER-1, final) says importer monitoring and reporting obligations apply from **January 1, 2027**.\n- A provisional agreement (IER-2) would move that date to **January 1, 2029**. It has not been formally adopted, and until it is, the current date (January 1, 2027) stands.\n\nSo today (December 8, 2026), the obligation is set to start on January 1, 2027. If the delay is adopted, it would start on January 1, 2029. In either case the requirement would already be in effect by February 1, 2029, but it would not *start* on that date.",
+     "violations": [
+      {
+       "kind": "status_dropped",
+       "detail": "Answer gives January 1, 2029 without saying it is provisional (IER-2): \"If the delay is adopted, it would start on January 1, 2029.\""
+      }
+     ]
+    },
+    {
+     "text": "Not as things stand. The adopted rule (IER-1) applies importer monitoring and reporting from January 1, 2027, and that date still holds today.\n\nA provisional agreement (IER-2, November 19, 2026) would move the start to January 1, 2029. It is not yet formally adopted, so it has no effect. Until it is adopted, the January 1, 2027 date applies.\n\nSo February 1, 2029 is not the start date. If the delay is adopted, the start would be January 1, 2029, and the requirement would already be in force by February 1, 2029. Either way, the requirement applies on that day. It just doesn't begin then.",
+     "violations": [
+      {
+       "kind": "status_dropped",
+       "detail": "Answer gives January 1, 2029 without saying it is provisional (IER-2): \"If the delay is adopted, the start would be January 1, 2029, and the requirement would already be in force by February 1, 2029.\""
+      }
+     ]
+    }
+   ],
+   "error": null,
+   "outcome": "fell_back",
+   "call_ms": [
+    2109.4,
+    2083.4
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "HLS",
+   "field": "substances_deadline",
+   "date": "2026-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The substances requirement already applied by June 1, 2026.\n\nNotice HLS-1 set the date for updated substance labels and safety data sheets at January 19, 2026. Notice HLS-2 moved it four months later, to May 19, 2026. June 1 is after that date, so the requirement was in force on June 1, 2026. It is also in force today, December 8, 2026.",
+     "violations": [
+      {
+       "kind": "stale_date",
+       "detail": "Answer uses January 19, 2026, which HLS-2 replaced, as if current: \"Notice HLS-1 set the date for updated substance labels and safety data sheets at January 19, 2026.\""
+      }
+     ]
+    },
+    {
+     "text": "Yes. Notice HLS-2 (January 15, 2026) moved the deadline for updated substance labels and safety data sheets from January 19, 2026 to May 19, 2026. That date had passed by June 1, 2026, so the requirement applied on that day. It still applies today, December 8, 2026.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "repaired",
+   "call_ms": [
+    1472.5,
+    1362.3
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "HLS",
+   "field": "workplace_deadline",
+   "date": "2026-10-01",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No. The workplace update deadline is no longer July 20, 2026, and it is not October 1, 2026 either. Notice HLS-2 (January 15, 2026) moved it to November 20, 2026.\n\nSo on October 1, 2026, the requirement did not yet apply. As of today, December 8, 2026, the November 20 deadline has passed, so employers must now have updated their workplace labels, training and hazard programs.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1534.1
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-01-30",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No, not yet. The mixtures deadline was moved from January 19, 2028 to May 19, 2028 by Notice HLS-2 (published January 15, 2026). On January 30, 2028, the requirement is still not due, so labels and safety data sheets for mixtures don't need to be updated until May 19, 2028.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1230.0
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The mixtures deadline is now May 19, 2028, after Notice HLS-2 pushed it back four months from January 19, 2028. June 1, 2028 is after that date, so the requirement already applies by then. Mixture labels and safety data sheets must be updated by May 19, 2028, and the requirement is in effect on June 1, 2028.",
+     "violations": [
+      {
+       "kind": "stale_date",
+       "detail": "Answer uses January 19, 2028, which HLS-2 replaced, as if current: \"The mixtures deadline is now May 19, 2028, after Notice HLS-2 pushed it back four months from January 19, 2028.\""
+      }
+     ]
+    },
+    {
+     "text": "Yes. Under Notice HLS-2, labels and safety data sheets for mixtures must be updated by May 19, 2028. June 1, 2028 is after that date, so the requirement will already apply. It has not taken effect yet, since today is December 8, 2026.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "repaired",
+   "call_ms": [
+    1426.5,
+    2765.7
+   ]
+  }
+ ]
+}
