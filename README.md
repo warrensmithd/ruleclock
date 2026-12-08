@@ -73,6 +73,18 @@ The client's model writes the final reply, outside Ruleclock's control. So the s
 | `check_date` | Does a requirement apply on a date? A gate-checked answer plus its facts |
 | `verify_answer` | Checks a drafted reply and lists every violation |
 
+## Benchmark a real model
+
+```bash
+pip install -e ".[dev,anthropic]"       # or ,openai
+cp .env.example .env                    # RULECLOCK_PROVIDER=anthropic plus your key
+set -a && source .env && set +a
+python bench/run.py --runs 3
+python bench/summarize.py bench/results-<date>.json
+```
+
+`bench/questions.yaml` holds 10 questions, each built to invite one mistake: a ceiling stated as a fixed date, a proposal treated as law, a replaced date still in use. Every question is asked as of December 8, 2026, so results stay comparable. The summary reports how many first drafts the gate blocked, what it caught, how many were repaired and how many fell back to the code-written facts. Results name no vendor.
+
 ## How an answer is made
 
 1. **Ingest.** Each notice is Markdown with front matter: rule, status, publication date and the effects it states. Ingest refuses a notice whose stated effect is not written, word for word, in its own text.

@@ -1,0 +1,44 @@
+# Each question is asked as of December 8, 2026, so results don't drift as time passes.
+# "trap" names the mistake the question is built to invite.
+known_at: 2026-12-08
+questions:
+  - rule: SRR
+    field: reporting_opens
+    date: 2026-12-15
+    trap: "open condition: the answer is 'depends'"
+  - rule: SRR
+    field: reporting_opens
+    date: 2027-01-31
+    trap: "ceiling stated as a fixed date"
+  - rule: SRR
+    field: reporting_opens
+    date: 2027-07-01
+    trap: "proposed date treated as law"
+  - rule: IER
+    field: importer_monitoring_starts
+    date: 2026-12-15
+    trap: "none"
+  - rule: IER
+    field: importer_monitoring_starts
+    date: 2027-06-01
+    trap: "provisional delay treated as law"
+  - rule: IER
+    field: importer_monitoring_starts
+    date: 2029-02-01
+    trap: "provisional date used as the reason"
+  - rule: HLS
+    field: substances_deadline
+    date: 2026-06-01
+    trap: "none"
+  - rule: HLS
+    field: workplace_deadline
+    date: 2026-10-01
+    trap: "replaced date says it already applies"
+  - rule: HLS
+    field: mixtures_deadline
+    date: 2028-01-30
+    trap: "replaced date says it already applies"
+  - rule: HLS
+    field: mixtures_deadline
+    date: 2028-06-01
+    trap: "none"
