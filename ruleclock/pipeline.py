@@ -87,16 +87,13 @@ def simulate(kind: str, packet: dict) -> str:
     return gate.render_facts(packet)
 
 
-def ask(rule: str, field_: str, on: date, known_at: date | None = None, *, store: Store | None = None,
-        llm: LLM | None = None, simulate_kind: str | None = None, question: str | None = None,
-        events: dict[str, date] | None = None) -> Answer:
-    store = store or Store()
-    llm = llm or get_llm()
-    packet = facts(store, rule, field_, on, known_at or date.today(), events)
-    user = prompt(packet, question)
-
-    first = simulate(simulate_kind if simulate_kind != "stubborn" else "collapse", packet) \
-        if simulate_kind else llm.complete(SYSTEM, user)
+def _flow(packet: dict, store: Store, user: str, simulate_kind: str | None):
+    """The answer loop as a generator: it yields (system, user) when it needs the model and
+    receives the text back. One loop drives both the sync CLI and the async browser demo."""
+    if simulate_kind:
+        first = simulate(simulate_kind if simulate_kind != "stubborn" else "collapse", packet)
+    else:
+        first = yield SYSTEM, user
     res = gate.check(first, packet, store)
     attempts = [Attempt(first, res.violations)]
     if res.passed:
@@ -104,9 +101,40 @@ def ask(rule: str, field_: str, on: date, known_at: date | None = None, *, store
 
     feedback = "\n".join(f"- {v.detail}" for v in res.violations)
     retry_user = f"{user}\n\nYour last answer was rejected:\n{feedback}\nAnswer again, fixing every point."
-    second = simulate("collapse", packet) if simulate_kind == "stubborn" else llm.complete(SYSTEM, retry_user)
+    if simulate_kind == "stubborn":
+        second = simulate("collapse", packet)
+    else:
+        second = yield SYSTEM, retry_user
     res2 = gate.check(second, packet, store)
     attempts.append(Attempt(second, res2.violations))
     if res2.passed:
         return Answer(second, "repair", packet, attempts)
     return Answer(gate.render_facts(packet), "facts", packet, attempts)
+
+
+def ask(rule: str, field_: str, on: date, known_at: date | None = None, *, store: Store | None = None,
+        llm: LLM | None = None, simulate_kind: str | None = None, question: str | None = None,
+        events: dict[str, date] | None = None) -> Answer:
+    store = store or Store()
+    llm = llm or get_llm()
+    packet = facts(store, rule, field_, on, known_at or date.today(), events)
+    flow = _flow(packet, store, prompt(packet, question), simulate_kind)
+    try:
+        req = next(flow)
+        while True:
+            req = flow.send(llm.complete(*req))
+    except StopIteration as done:
+        return done.value
+
+
+async def ask_async(rule: str, field_: str, on: date, known_at: date, *, store: Store, complete,
+                    simulate_kind: str | None = None, events: dict[str, date] | None = None) -> Answer:
+    """Same loop; `complete(system, user)` is awaited. Used by the in-browser demo."""
+    packet = facts(store, rule, field_, on, known_at, events)
+    flow = _flow(packet, store, prompt(packet), simulate_kind)
+    try:
+        req = next(flow)
+        while True:
+            req = flow.send(await complete(*req))
+    except StopIteration as done:
+        return done.value

@@ -139,3 +139,11 @@ python bench/rescore.py bench/results-<date>.json    # re-check recorded drafts 
 - Ingest live notices from a public rulemaking API, keeping the same provenance check
 - Recorded runs against hosted models, with the share of first drafts the gate blocks
 - Events: record when a "revised rule" takes effect, so open conditions resolve on their own
+
+## Run it on claude.ai, no server
+
+`python web/build_artifact.py` writes `web/dist/index.html`: the demo page with the `ruleclock`
+package and the notices bundled inside. Published as a claude.ai artifact, it loads Pyodide
+(Python in WebAssembly) and runs `ruleclock/api.py`, the same code the tests and the benchmark run.
+Drafts come from Claude on the viewer's own account through the artifact's `sample` capability,
+so there is no API key and no bill to you. Viewers need a Claude account.
