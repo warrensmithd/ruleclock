@@ -37,7 +37,7 @@ def main(path: str) -> None:
     calls = [ms for a in ans for ms in a["call_ms"]]
 
     lines = [f"# Ruleclock benchmark, {data['date']}", "",
-             f"Model: {data['provider']}. {data['runs']} runs of {len(ans) // max(data['runs'], 1)} questions, "
+             f"Model: {data['provider']}. Prompt: {data.get('prompt', 'ruled')}. {data['runs']} runs of {len(ans) // max(data['runs'], 1)} questions, "
              f"asked as of {data['known_at']}. Every first draft went through the gate; a blocked draft got one "
              "repair attempt, then the code-written facts went out.", "",
              "## Outcomes", "", "| Outcome | Answers |", "| --- | --- |",

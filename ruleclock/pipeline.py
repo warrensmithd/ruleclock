@@ -25,6 +25,9 @@ Use only the facts inside <facts>. Rules:
 - Mention a replaced date only as history.
 - Three sentences or fewer. Plain words."""
 
+# A baseline with no rules about dates: how often does the model slip when nobody tells it how?
+NAIVE_SYSTEM = "Answer the question using the facts inside <facts>. Be brief and use plain words."
+
 SIMULATIONS = ("collapse", "promote", "stale", "invent", "stubborn")
 
 

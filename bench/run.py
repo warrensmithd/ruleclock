@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 
 from ruleclock import gate  # noqa: E402
 from ruleclock.llm import get_llm  # noqa: E402
-from ruleclock.pipeline import SYSTEM, prompt  # noqa: E402
+from ruleclock.pipeline import NAIVE_SYSTEM, SYSTEM, prompt  # noqa: E402
 from ruleclock.query import facts  # noqa: E402
 from ruleclock.store import Store  # noqa: E402
 
@@ -42,6 +42,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=3)
     ap.add_argument("--provider", default=None, help="Overrides RULECLOCK_PROVIDER")
+    ap.add_argument("--prompt", choices=("ruled", "naive"), default="ruled",
+                    help="ruled: the shipped prompt with date rules. naive: a baseline with none")
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
@@ -49,9 +51,11 @@ def main() -> None:
     known_at = spec["known_at"]
     store = Store()
     llm = get_llm(args.provider)
+    system = SYSTEM if args.prompt == "ruled" else NAIVE_SYSTEM
     today = dt.date.today().isoformat()
-    out = Path(args.out or ROOT / "bench" / f"results-{today}.json")
-    data = {"date": today, "runs": args.runs, "known_at": known_at.isoformat(),
+    suffix = "" if args.prompt == "ruled" else "-naive"
+    out = Path(args.out or ROOT / "bench" / f"results-{today}{suffix}.json")
+    data = {"date": today, "runs": args.runs, "known_at": known_at.isoformat(), "prompt": args.prompt,
             "provider": "mock" if llm.name == "mock" else "hosted model",  # no vendor names in results
             "answers": []}
 
@@ -67,14 +71,14 @@ def main() -> None:
             user = prompt(packet)
             rec = {"run": run, **{k: str(v) for k, v in q.items()}, "attempts": [], "error": None}
             try:
-                draft = timed.complete(SYSTEM, user)
+                draft = timed.complete(system, user)
                 res = gate.check(draft, packet, store)
                 rec["attempts"].append({"text": draft, "violations": [vars(v) for v in res.violations]})
                 if res.passed:
                     rec["outcome"] = "passed"
                 else:
                     fb = "\n".join(f"- {v.detail}" for v in res.violations)
-                    draft2 = timed.complete(SYSTEM, f"{user}\n\nYour last answer was rejected:\n{fb}\n"
+                    draft2 = timed.complete(system, f"{user}\n\nYour last answer was rejected:\n{fb}\n"
                                                     "Answer again, fixing every point.")
                     res2 = gate.check(draft2, packet, store)
                     rec["attempts"].append({"text": draft2, "violations": [vars(v) for v in res2.violations]})

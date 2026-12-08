@@ -81,6 +81,8 @@ cp .env.example .env                    # RULECLOCK_PROVIDER=anthropic plus your
 set -a && source .env && set +a
 python bench/run.py --runs 3
 python bench/summarize.py bench/results-<date>.json
+python bench/run.py --runs 3 --prompt naive          # baseline: no rules about dates in the prompt
+python bench/rescore.py bench/results-<date>.json    # re-check recorded drafts after a gate change, no model calls
 ```
 
 `bench/questions.yaml` holds 10 questions, each built to invite one mistake: a ceiling stated as a fixed date, a proposal treated as law, a replaced date still in use. Every question is asked as of December 8, 2026, so results stay comparable. The summary reports how many first drafts the gate blocked, what it caught, how many were repaired and how many fell back to the code-written facts. Results name no vendor.
