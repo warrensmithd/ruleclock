@@ -62,3 +62,17 @@ def test_long_fake_quote_still_caught():
     p = facts(S, "HLS", "substances_deadline", date(2026, 6, 1), TODAY)
     r = gate.check(gate.render_facts(p) + ' The office said "every deadline is now final".', p, S)
     assert any(v.kind == "misquote" for v in r.violations)
+
+
+@pytest.mark.parametrize("verdict", [
+    "So January 31, 2027 is the latest possible opening date, not a fixed one, and reporting would already "
+    "be open by July 1, 2027.",
+    "January 31, 2027 is the latest possible date, not a fixed one, so reporting is already open by July 1, 2027.",
+])
+def test_already_open_is_a_verdict(verdict):
+    p = facts(S, "SRR", "reporting_opens", date(2027, 7, 1), TODAY)
+    text = ("Under the final notice SRR-2, reporting opens on the earlier of January 31, 2027 or 60 days after "
+            "the effective date of a revised rule. " + verdict +
+            " SRR-3 proposes July 1, 2027, but it is only proposed.")
+    r = gate.check(text, p, S)
+    assert r.passed, [v.detail for v in r.violations]

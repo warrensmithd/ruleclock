@@ -14,7 +14,9 @@ from .store import Store
 
 HEDGES = ("earlier of", "no later than", "at the latest", "whichever comes first", "sooner",
           "latest possible", "not a fixed", "not fixed", "at most", "ceiling")
-VERDICT_WORDS = ("appl", "in effect", "required", "in force")  # "applies", "apply", "applicable"
+# "applies", "apply", "applicable", "already open by": a verdict on the asked date, not a claim about it.
+# "opens" is deliberately absent: "Reporting opens July 1, 2027" is a claim.
+VERDICT_WORDS = ("appl", "in effect", "required", "in force", "already", "open by", "be open")
 PAST_MARKERS = ("previous", "originally", "earlier date", "was ", "replac", "moved", "delay", "extend",
                 "instead of", "rather than", "superseded", "no longer")
 QUOTE_RE = re.compile(r"[\"“]([^\"”]+)[\"”]")
