@@ -26,6 +26,21 @@ change (SRR-3) would set July 1, 2027, but it is not in force.
 
 `--simulate` forces the mistakes real models make on the first draft: `collapse`, `promote`, `stale`, `invent`, or `stubborn` (which also fails the repair, so the facts go out).
 
+## The demo page
+
+```bash
+pip install -e ".[dev,web]"            # add ,anthropic for a live model
+uvicorn ruleclock.server:app --reload
+# open http://localhost:8000
+```
+
+Pick a scenario, or ask your own question. The page shows the three steps side by side: what code worked out, every draft the model wrote and what the gate stopped, and the answer that went out. You can also:
+
+- **Add your own notice.** Invent a rule, or add a delay, proposal or provisional deal to an existing one. Ingest checks it the same way as the built-in notices: the date wording must appear in the notice text. Your notices stay in your browser and are sent with each question; the server stores nothing.
+- **Write an answer yourself** and let the gate check it.
+
+With `RULECLOCK_PROVIDER=mock` the model always answers correctly, so use "Force a model mistake" to watch the gate work. With a live model the drafts are real, and each question costs a model call or two on your key.
+
 ## Run it
 
 ```bash
@@ -110,6 +125,8 @@ python bench/rescore.py bench/results-<date>.json    # re-check recorded drafts 
 | `ruleclock/pipeline.py` | Prompt, gate, repair loop and simulated mistakes |
 | `ruleclock/mcp_server.py` | MCP tools |
 | `ruleclock/cli.py` | Command line |
+| `ruleclock/server.py` | Demo API: ask, check a notice, check your own answer |
+| `ruleclock/static/index.html` | Demo page |
 
 ## Guardrails
 

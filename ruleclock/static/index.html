@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ruleclock demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* IDEA: a docket on a timeline. Every notice is a mark in time; the question is a line across it.
+   Then the three hands the answer passes through: code, model, gate. */
+:root{--bg:#f3f4f1;--panel:#fff;--ink:#16191d;--mute:#5b616b;--line:#dcded8;--final:#16191d;--proposed:#2f5bd3;--provisional:#b26a00;--policy:#8a8f98;--pass:#1f7a4d;--fix:#b86a00;--block:#b3261e;--ask:#c2185b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:1280px;margin:0 auto;padding:28px max(4vw,16px) 60px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:12px;margin-bottom:6px}
+h1{font-size:36px;line-height:1.05;margin:0}
+h2{font-size:20px;margin:0 0 10px}
+.badge{font-size:13px;padding:3px 10px;border-radius:99px;background:#e4e6e0;color:var(--mute)}
+.badge.live{background:var(--pass);color:#fff}
+.lede{color:var(--mute);margin:0 0 20px;max-width:72ch}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;align-items:end}
+label{display:grid;gap:4px;font-size:14px;color:var(--mute);font-weight:600}
+input,select,textarea,button{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);width:100%}
+textarea{min-height:96px;resize:vertical}
+button{cursor:pointer;width:auto}
+button.go{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:600}
+button.quiet{background:transparent}
+:focus-visible{outline:3px solid var(--proposed);outline-offset:2px}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:14px}
+.fig{position:relative;height:190px;margin-top:14px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;margin-top:16px}
+.step h2{display:flex;align-items:center;gap:10px}
+.step h2 span{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px}
+.verdict{font-size:40px;font-weight:700;line-height:1;margin:6px 0 10px}
+.verdict.yes{color:var(--pass)}.verdict.no{color:var(--block)}.verdict.depends{color:var(--fix)}
+dl{margin:0;display:grid;grid-template-columns:8.5em 1fr;gap:6px 10px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;color:#fff;margin-right:4px}
+.tag.final{background:var(--final)}.tag.proposed{background:var(--proposed)}.tag.provisional{background:var(--provisional)}.tag.policy{background:var(--policy)}
+.att{border-left:3px solid var(--pass);padding:6px 0 6px 12px;margin:0 0 12px}
+.att.bad{border-color:var(--block)}
+.att p{margin:0 0 6px;white-space:pre-wrap}
+.att.bad p{color:var(--mute)}
+.v{color:var(--block);font-size:14px;margin:2px 0}
+.gate{display:inline-block;font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;color:#fff}
+.gate.model{background:var(--pass)}.gate.repair{background:var(--fix)}.gate.facts{background:var(--block)}
+.final-text{white-space:pre-wrap;font-size:17px;margin:10px 0 0}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;margin-top:16px}
+.form{display:grid;gap:10px}
+.form .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:10px}
+.ok{color:var(--pass);font-size:14px}.err{color:var(--block);font-size:14px}
+.mine{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.mine li{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;border-top:1px solid var(--line);padding-top:6px}
+.mine button{min-height:36px;padding:4px 10px;font-size:14px}
+.empty{color:var(--mute)}
+.presets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px}
+.presets button{text-align:left;display:grid;gap:2px;padding:10px 14px;width:100%}
+.presets b{font-size:15px}.presets small{color:var(--mute);font-size:13px;line-height:1.35}
+.note{color:var(--mute);font-size:13px;margin-top:24px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><h1>Ruleclock</h1><span class="badge" id="prov">loading</span></header>
+  <p class="lede">Ask whether a regulatory requirement applies on a given day. Code reads the notices and works out the answer. A language model explains it in plain English. A gate checks every date and status in the explanation before it goes out.</p>
+
+  <section class="panel" aria-labelledby="tryh" style="margin-bottom:16px">
+    <h2 id="tryh">Try a scenario</h2>
+    <div class="presets" id="presets"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="askh">
+    <h2 id="askh">Ask</h2>
+    <div class="controls">
+      <label>Rule<select id="rule"></select></label>
+      <label>Requirement<select id="field"></select></label>
+      <label>Does it apply on<input id="on" type="date"></label>
+      <label>Using notices known by<input id="known" type="date"></label>
+      <label>Force a model mistake<select id="sim">
+        <option value="">None: let the model answer</option>
+        <option value="collapse">States a "no later than" date as fixed</option>
+        <option value="promote">Treats a pending change as law</option>
+        <option value="stale">Uses a replaced date</option>
+        <option value="invent">Adds a date no notice gives</option>
+        <option value="stubborn">Gets it wrong twice</option>
+      </select></label>
+      <button class="go" id="run">Run</button>
+    </div>
+    <div class="fig" id="fig" aria-label="Timeline of notices for this rule"><svg id="tl"></svg></div>
+    <div class="legend" aria-hidden="true">
+      <span><i style="background:var(--final)"></i>Final</span><span><i style="background:var(--proposed)"></i>Proposed</span>
+      <span><i style="background:var(--provisional)"></i>Provisional</span><span><i style="background:var(--policy)"></i>Policy statement</span>
+      <span><i style="background:var(--ask)"></i>The day you asked about</span><span><i style="border:2px dashed var(--mute)"></i>Known by</span>
+    </div>
+  </section>
+
+  <div class="steps" id="steps">
+    <section class="panel step"><h2><span>1</span>Code works out the facts</h2><div id="s1" class="empty">Pick a rule and press Run.</div></section>
+    <section class="panel step"><h2><span>2</span>The model explains</h2><div id="s2" class="empty">The model's drafts appear here, with anything the gate stopped.</div></section>
+    <section class="panel step"><h2><span>3</span>What goes out</h2><div id="s3" class="empty">The answer that passed, or the code-written facts if the model failed twice.</div></section>
+  </div>
+
+  <div class="grid2">
+    <section class="panel" aria-labelledby="addh">
+      <h2 id="addh">Add your own notice</h2>
+      <p class="hint">Invent a rule or change an existing one. Your notices stay in this browser and go along with each question; nothing is saved on the server.</p>
+      <div class="form">
+        <div class="two">
+          <label>Rule code<input id="nRule" placeholder="PFR" maxlength="12"></label>
+          <label>Rule name<input id="nName" placeholder="Packaging Fee Rule" maxlength="80"></label>
+        </div>
+        <div class="two">
+          <label>Status<select id="nAction"><option value="final">Final</option><option value="proposed">Proposed</option><option value="provisional">Provisional</option><option value="policy">Policy statement</option></select></label>
+          <label>Published<input id="nPub" type="date"></label>
+        </div>
+        <label>Requirement<input id="nLabel" placeholder="First fee payment due" maxlength="80"></label>
+        <label>Date, as the notice words it<input id="nText" placeholder="the earlier of March 1, 2027 or 90 days after the launch of the producer registry" maxlength="200"></label>
+        <label>Notice text<textarea id="nBody" placeholder="The date wording above must appear here word for word."></textarea></label>
+        <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button class="go" id="nAdd">Check and add</button><button class="quiet" id="nFill">Fill an example</button></div>
+        <div id="nMsg" aria-live="polite"></div>
+      </div>
+      <ul class="mine" id="mine"></ul>
+    </section>
+
+    <section class="panel" aria-labelledby="youh">
+      <h2 id="youh">Write an answer yourself</h2>
+      <p class="hint">Type how you'd answer the question above, then let the gate check it against the facts. Try moving a date or calling a proposal final.</p>
+      <div class="form">
+        <label>Your answer<textarea id="yours" placeholder="Yes. Reporting opens on January 31, 2027..."></textarea></label>
+        <div><button class="go" id="check">Check my answer</button></div>
+        <div id="yMsg" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+
+  <p class="note">All built-in notices are fictional. With the offline mock the model always answers correctly, so use "Force a model mistake" to watch the gate work. With a hosted model, the drafts are real.</p>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const KEY = "ruleclock.notices";
+let cfg = null, rules = [], history = [];
+let mine = [];
+try { mine = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { mine = []; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mine)); } catch (e) {} };
+
+async function post(path, body) {
+  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || `Request failed (${r.status})`);
+  return j;
+}
+const base = () => ({rule: $("rule").value, field: $("field").value || "-", on: $("on").value, known_at: $("known").value, notices: mine});
+
+async function loadRules(keepRule) {
+  const j = await post("/v1/rules", {...base(), rule: keepRule || $("rule").value || "SRR"});
+  rules = j.rules.filter(r => r.fields.length);
+  const cur = keepRule || $("rule").value || "SRR";
+  $("rule").innerHTML = rules.map(r => `<option value="${esc(r.rule)}">${esc(r.rule)}: ${esc(r.name)}</option>`).join("");
+  $("rule").value = rules.some(r => r.rule === cur) ? cur : (rules[0]?.rule || "");
+  await loadFields();
+}
+async function loadFields() {
+  const r = rules.find(x => x.rule === $("rule").value);
+  const j = await post("/v1/rules", base());
+  history = j.history;
+  const labels = {};
+  history.forEach(n => n.effects.forEach(e => labels[e.field] = e.label));
+  $("field").innerHTML = (r ? r.fields : []).map(f => `<option value="${esc(f)}">${esc(labels[f] || f)}</option>`).join("");
+  draw();
+}
+
+function parseISO(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function textDates(t) {
+  const out = [], re = /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),\s+(\d{4})/g;
+  let m; const M = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  while ((m = re.exec(t))) out.push(new Date(+m[3], M.indexOf(m[1]), +m[2]));
+  return out;
+}
+function draw() {
+  const svg = $("tl"), W = svg.clientWidth || 800, H = svg.clientHeight || 190;
+  const on = $("on").value ? parseISO($("on").value) : null, known = $("known").value ? parseISO($("known").value) : null;
+  const pts = [];
+  history.forEach(n => {
+    pts.push({d: parseISO(n.published), kind: "pub", n});
+    n.effects.forEach(e => textDates(e.text).forEach(d => pts.push({d, kind: "eff", n, e})));
+  });
+  if (!pts.length) { svg.innerHTML = `<text x="16" y="40" fill="var(--mute)">No notices for this rule.</text>`; return; }
+  const all = pts.map(p => p.d).concat([on, known].filter(Boolean));
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo) * 0.06 || 86400000 * 30; lo -= pad; hi += pad;
+  const L = 16, R = W - 16, x = d => L + (R - L) * (d - lo) / (hi - lo);
+  const yPub = 54, yEff = 132, small = W < 520;
+  let s = `<line x1="${L}" x2="${R}" y1="${yPub}" y2="${yPub}" stroke="var(--line)" stroke-width="2"/>
+           <line x1="${L}" x2="${R}" y1="${yEff}" y2="${yEff}" stroke="var(--line)" stroke-width="2"/>
+           <text x="${L}" y="${yPub - 26}" font-size="12" fill="var(--mute)">Notice published</text>
+           <text x="${L}" y="${yEff - 26}" font-size="12" fill="var(--mute)">Date it sets</text>`;
+  const years = []; for (let y = new Date(lo).getFullYear() + 1; y <= new Date(hi).getFullYear(); y++) years.push(y);
+  years.forEach(y => { const X = x(new Date(y, 0, 1)); s += `<line x1="${X}" x2="${X}" y1="${yPub - 8}" y2="${yEff + 8}" stroke="var(--line)"/><text x="${X + 4}" y="${H - 8}" font-size="12" fill="var(--mute)">${y}</text>`; });
+  if (known) { const X = x(known); s += `<line x1="${X}" x2="${X}" y1="12" y2="${H - 24}" stroke="var(--mute)" stroke-dasharray="5 4" stroke-width="2"/>`; }
+  if (on) { const X = x(on); s += `<line x1="${X}" x2="${X}" y1="12" y2="${H - 24}" stroke="var(--ask)" stroke-width="3"/>`; }
+  pts.forEach(p => {
+    const later = known && parseISO(p.n.published) > known;
+    const col = `var(--${p.n.status})`, X = x(p.d), Y = p.kind === "pub" ? yPub : yEff;
+    const fill = p.n.status === "final" ? col : "#fff";
+    const dash = p.n.status === "provisional" ? ` stroke-dasharray="3 2"` : "";
+    s += `<g opacity="${later ? 0.3 : 1}"><circle cx="${X}" cy="${Y}" r="7" fill="${fill}" stroke="${col}" stroke-width="3"${dash}><title>${esc(p.n.id)} (${esc(p.n.status)})</title></circle>`;
+    if (!small) s += `<text x="${X}" y="${Y + (p.kind === "pub" ? -14 : 24)}" font-size="12" text-anchor="middle" fill="var(--ink)" font-family="IBM Plex Mono, monospace">${esc(p.n.id)}</text>`;
+    s += `</g>`;
+  });
+  svg.innerHTML = s;
+}
+new ResizeObserver(draw).observe($("fig"));
+
+function renderFacts(f) {
+  const inf = f.in_force, v = f.applies_on_date;
+  const word = {yes: "Yes", no: "Not yet", depends: "It depends"}[v];
+  const date = inf.date || (inf.no_later_than ? `no later than ${inf.no_later_than}` : inf.text);
+  let h = `<div class="verdict ${v}">${word}</div><dl>
+    <dt>In force</dt><dd><span class="tag final">final</span>${esc(inf.notice)}, published ${esc(inf.published)}</dd>
+    <dt>Wording</dt><dd>${esc(inf.text)}</dd><dt>Date</dt><dd><strong>${esc(date)}</strong></dd>`;
+  (f.condition_ruled_out || []).forEach(c => h += `<dt>Condition</dt><dd>Would have needed ${esc(c.event)} by ${esc(c.event_needed_by)}; none recorded by ${esc(c.not_recorded_by)}.</dd>`);
+  (f.applies_only_if || []).forEach(c => h += `<dt>Only if</dt><dd>${esc(c.event)} on or before ${esc(c.on_or_before)}</dd>`);
+  f.superseded.forEach(o => h += `<dt>Replaced</dt><dd>${esc(o.text)} (${esc(o.notice)})</dd>`);
+  f.pending.forEach(p => h += `<dt>Pending</dt><dd><span class="tag ${esc(p.status)}">${esc(p.status)}</span>${esc(p.text)} (${esc(p.notice)}), not in force</dd>`);
+  return h + `</dl>`;
+}
+function renderAttempts(a) {
+  return a.map((t, i) => `<div class="att ${t.violations.length ? "bad" : ""}"><p><strong>Draft ${i + 1}</strong>${t.violations.length ? ", stopped" : ", passed"}</p><p>${esc(t.text)}</p>${t.violations.map(v => `<div class="v">${esc(v.detail)}</div>`).join("")}</div>`).join("");
+}
+
+const PRESETS = [
+  {title: "A delay worded \u201cthe earlier of\u201d", sub: "The model states a ceiling as a fixed date. Watch the gate stop it.",
+   rule: "SRR", field: "reporting_opens", on: "2027-01-31", known: "2026-06-01", sim: "collapse"},
+  {title: "A provisional deal, not yet law", sub: "The model treats a pending delay as final.",
+   rule: "IER", field: "importer_monitoring_starts", on: "2027-06-01", known: "2026-12-08", sim: "promote"},
+  {title: "A deadline that was moved", sub: "The model quotes the old date as if it still stood.",
+   rule: "HLS", field: "mixtures_deadline", on: "2028-01-30", known: "2026-12-08", sim: "stale"},
+  {title: "Let the model answer", sub: "No forced mistake. With a live model, this draft is real.",
+   rule: "SRR", field: "reporting_opens", on: "2027-07-01", known: "2026-12-08", sim: ""},
+];
+$("presets").innerHTML = PRESETS.map((p, i) => `<button class="quiet" data-p="${i}"><b>${esc(p.title)}</b><small>${esc(p.sub)}</small></button>`).join("");
+$("presets").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-p]"); if (!b) return;
+  const p = PRESETS[+b.dataset.p];
+  $("on").value = p.on; $("known").value = p.known; $("sim").value = p.sim;
+  await loadRules(p.rule); $("field").value = p.field; draw();
+  $("run").click(); $("steps").scrollIntoView({behavior: "smooth", block: "start"});
+});
+
+function plainExpr(x) {
+  if (!x || typeof x !== "object") return "no date";
+  if (x.kind === "absolute") return x.date;
+  if (x.kind === "relative") return `${x.days} days after ${x.event}`;
+  const parts = x.terms.map(plainExpr);
+  return (x.kind === "earlier_of" ? "whichever comes first: " : "whichever comes last: ") + parts.join(", or ");
+}
+
+$("rule").addEventListener("change", loadFields);
+["on", "known"].forEach(id => $(id).addEventListener("change", draw));
+$("run").addEventListener("click", async () => {
+  $("run").disabled = true; $("s2").innerHTML = `<p class="empty">Asking the model…</p>`;
+  try {
+    const j = await post("/v1/ask", {...base(), simulate: $("sim").value || null});
+    history = j.history; draw();
+    $("s1").innerHTML = renderFacts(j.facts);
+    $("s2").innerHTML = renderAttempts(j.attempts);
+    const label = {model: "Passed first time", repair: "Repaired once", facts: "Model failed twice: facts sent instead"}[j.source];
+    $("s3").innerHTML = `<span class="gate ${j.source}">${label}</span><p class="final-text">${esc(j.answer)}</p><p class="hint">${(j.ms / 1000).toFixed(1)} s</p>`;
+  } catch (e) { $("s2").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+  $("run").disabled = false;
+});
+
+function noticeFromForm() {
+  const rule = $("nRule").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const label = $("nLabel").value.trim(), text = $("nText").value.trim(), action = $("nAction").value;
+  const field = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 40);
+  const n = mine.filter(m => m.rule === rule).length + 1;
+  return {id: `${rule}-U${n}`, rule, rule_name: $("nName").value.trim(), agency: "Your agency", published: $("nPub").value,
+          action, field: action === "policy" ? null : field, label: action === "policy" ? null : label,
+          text: action === "policy" ? null : text, body: $("nBody").value.trim()};
+}
+$("nText").addEventListener("change", () => { if (!$("nBody").value.trim() && $("nText").value.trim()) $("nBody").value = `${$("nLabel").value.trim() || "The requirement"}: ${$("nText").value.trim()}.`; });
+$("nFill").addEventListener("click", () => {
+  $("nRule").value = "PFR"; $("nName").value = "Packaging Fee Rule"; $("nAction").value = "final"; $("nPub").value = "2026-09-01";
+  $("nLabel").value = "First fee payment due"; $("nText").value = "the earlier of March 1, 2027 or 90 days after the launch of the producer registry";
+  $("nBody").value = "Producers of packaging must pay their first fee on the earlier of March 1, 2027 or 90 days after the launch of the producer registry.";
+});
+$("nAdd").addEventListener("click", async () => {
+  const n = noticeFromForm(); $("nMsg").innerHTML = "";
+  if (!n.rule || !n.rule_name || !n.published || !n.body || (n.action !== "policy" && (!n.label || !n.text))) { $("nMsg").innerHTML = `<p class="err">Fill in every field first.</p>`; return; }
+  try {
+    const j = await post("/v1/check-notice", n);
+    if (!j.ok) { $("nMsg").innerHTML = `<p class="err">Not added: ${esc(j.error)}</p>`; return; }
+    mine.push(n); save(); listMine();
+    $("nMsg").innerHTML = `<p class="ok">Added ${esc(n.id)}. Code read the date as ${esc(plainExpr(j.effects[0]?.expr))}. Pick it under Rule and press Run.</p>`;
+    await loadRules(n.rule);
+  } catch (e) { $("nMsg").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+});
+function listMine() {
+  $("mine").innerHTML = mine.length ? mine.map((n, i) => `<li><span><span class="tag ${esc(n.action)}">${esc(n.action)}</span><span class="mono">${esc(n.id)}</span> ${esc(n.text || n.rule_name)}</span><button class="quiet" data-i="${i}">Remove</button></li>`).join("") : `<li class="empty">No notices of your own yet.</li>`;
+}
+$("mine").addEventListener("click", async e => {
+  const b = e.target.closest("button[data-i]"); if (!b) return;
+  mine.splice(+b.dataset.i, 1); save(); listMine(); await loadRules();
+});
+$("check").addEventListener("click", async () => {
+  try {
+    const j = await post("/v1/verify", {...base(), answer: $("yours").value});
+    $("yMsg").innerHTML = j.passed ? `<p class="ok">Passed. Every date and status matches the facts.</p>` : j.violations.map(v => `<p class="err">${esc(v.detail)}</p>`).join("");
+  } catch (e) { $("yMsg").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+});
+
+(async () => {
+  try {
+    cfg = await (await fetch("/v1/config")).json();
+    const live = cfg.provider !== "mock";
+    $("prov").textContent = live ? "Live model" : "Offline mock"; $("prov").classList.toggle("live", live);
+    $("known").value = cfg.default_known_at; $("on").value = "2027-01-31";
+    listMine(); await loadRules("SRR");
+  } catch (e) { $("s1").innerHTML = `<p class="err">Can't reach the server: ${esc(e.message)}</p>`; }
+})();
+}
+</script>
+</body>
+</html>
