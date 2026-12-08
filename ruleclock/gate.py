@@ -54,8 +54,14 @@ def _claim_dates(sentence: str, packet: dict) -> set:
     Everywhere else it counts like any other date.
     """
     dates = {d for d, _ in extract_dates(sentence)}
-    if any(w in sentence.lower() for w in VERDICT_WORDS):
-        dates.discard(parse_date(packet["on"]))
+    asked = parse_date(packet["on"])
+    low = sentence.lower()
+    if any(w in low for w in VERDICT_WORDS):
+        dates.discard(asked)
+    # "...which is before July 1, 2027": the asked date used as a yardstick, not a claim.
+    for _, words in extract_dates(sentence):
+        if parse_date(words) == asked and re.search(rf"\b(before|after|ahead of|earlier than|later than)\s+{re.escape(words)}", sentence, re.I):
+            dates.discard(asked)
     return dates
 
 

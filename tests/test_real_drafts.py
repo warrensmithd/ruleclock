@@ -192,3 +192,16 @@ def test_hypothetical_still_needs_some_marker():
     p = facts(S, "IER", "importer_monitoring_starts", date(2027, 6, 1), TODAY)
     r = gate.check("Monitoring starts January 1, 2027. The start moves to January 1, 2029.", p, S)
     assert any(v.kind == "status_dropped" for v in r.violations)
+
+
+def test_asked_date_as_a_yardstick_is_not_a_claim():
+    p = facts(S, "SRR", "reporting_opens", date(2027, 7, 1), TODAY)
+    text = ("Under SRR-2, reporting opens on the earlier of January 31, 2027 or 60 days after the effective date "
+            "of a revised rule. So it opens no later than January 31, 2027, which is before July 1, 2027.")
+    assert gate.check(text, p, S).passed
+
+
+def test_provisional_deal_called_a_proposal_is_caught():
+    p = facts(S, "IER", "importer_monitoring_starts", date(2027, 6, 1), TODAY)
+    text = "Monitoring starts January 1, 2027. A later notice, IER-2, exists. It proposes January 1, 2029."
+    assert any(v.kind == "status_dropped" for v in gate.check(text, p, S).violations)
