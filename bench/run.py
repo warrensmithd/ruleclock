@@ -55,6 +55,11 @@ def main() -> None:
             "provider": "mock" if llm.name == "mock" else "hosted model",  # no vendor names in results
             "answers": []}
 
+    if llm.name == "mock":
+        print("WARNING: provider is mock. The mock always answers correctly, so these results measure nothing.\n"
+              "Set RULECLOCK_PROVIDER=anthropic or openai, with a key, to benchmark a real model.", flush=True)
+    else:
+        print(f"Provider: {llm.name}", flush=True)
     for run in range(1, args.runs + 1):
         for q in spec["questions"]:
             timed = TimedLLM(llm)
