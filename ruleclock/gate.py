@@ -12,10 +12,13 @@ from .dates import extract_dates, fmt, parse_date
 from .query import STATUS_WORDS, allowed_dates
 from .store import Store
 
-HEDGES = ("earlier of", "no later than", "at the latest", "whichever comes first", "or sooner", "if sooner")
+HEDGES = ("earlier of", "no later than", "at the latest", "whichever comes first", "sooner",
+          "latest possible", "not a fixed", "not fixed", "at most", "ceiling")
+VERDICT_WORDS = ("appl", "in effect", "required", "in force")  # "applies", "apply", "applicable"
 PAST_MARKERS = ("previous", "originally", "earlier date", "was ", "replac", "moved", "delay", "extend",
                 "instead of", "rather than", "superseded", "no longer")
-QUOTE_RE = re.compile(r"[\"“]([^\"”]{8,})[\"”]")
+QUOTE_RE = re.compile(r"[\"“]([^\"”]+)[\"”]")
+MIN_QUOTE_WORDS = 4  # shorter quoted text is a term ("no later than"), not a quotation
 
 
 @dataclass
@@ -40,12 +43,14 @@ def _sentences(text: str) -> list[str]:
 def _claim_dates(sentence: str, packet: dict) -> set:
     """Dates a sentence claims for the requirement.
 
-    A sentence that opens with the question's own date ("On January 31, 2027, ...")
-    is answering the question, not stating the requirement's date, so that one
-    leading date is left out.
+    The question's own date is not a claim when the sentence is giving the verdict
+    ("Yes, it applies on July 1, 2027"), so it is left out of verdict sentences.
+    Everywhere else it counts like any other date.
     """
-    s = re.sub(rf"^On {re.escape(packet['on'])},", "", sentence)
-    return {d for d, _ in extract_dates(s)}
+    dates = {d for d, _ in extract_dates(sentence)}
+    if any(w in sentence.lower() for w in VERDICT_WORDS):
+        dates.discard(parse_date(packet["on"]))
+    return dates
 
 
 def _norm(s: str) -> str:
@@ -109,7 +114,7 @@ def check(answer: str, packet: dict, store: Store) -> GateResult:
     # 6. Anything in quotation marks must be in a source notice, word for word.
     bodies = [_norm(n.body) for n in store.notices()]
     for q in QUOTE_RE.findall(answer):
-        if not any(_norm(q) in b for b in bodies):
+        if len(q.split()) >= MIN_QUOTE_WORDS and not any(_norm(q) in b for b in bodies):
             r.violations.append(Violation("misquote", f"Answer quotes \"{q}\", which no notice says."))
 
     return r
