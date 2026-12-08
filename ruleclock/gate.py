@@ -1,0 +1,134 @@
+"""The gate: a model's answer must carry the same dates and statuses as the facts.
+
+All checks are deterministic. Each violation names the exact words that are wrong
+and the fact they contradict, so a person can see why an answer was stopped.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass, field
+
+from .dates import extract_dates, fmt, parse_date
+from .query import STATUS_WORDS, allowed_dates
+from .store import Store
+
+HEDGES = ("earlier of", "no later than", "at the latest", "whichever comes first", "or sooner", "if sooner")
+PAST_MARKERS = ("previous", "originally", "earlier date", "was ", "replac", "moved", "delay", "extend",
+                "instead of", "rather than", "superseded", "no longer")
+QUOTE_RE = re.compile(r"[\"“]([^\"”]{8,})[\"”]")
+
+
+@dataclass
+class Violation:
+    kind: str
+    detail: str
+
+
+@dataclass
+class GateResult:
+    violations: list[Violation] = field(default_factory=list)
+
+    @property
+    def passed(self) -> bool:
+        return not self.violations
+
+
+def _sentences(text: str) -> list[str]:
+    return [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+
+
+def _claim_dates(sentence: str, packet: dict) -> set:
+    """Dates a sentence claims for the requirement.
+
+    A sentence that opens with the question's own date ("On January 31, 2027, ...")
+    is answering the question, not stating the requirement's date, so that one
+    leading date is left out.
+    """
+    s = re.sub(rf"^On {re.escape(packet['on'])},", "", sentence)
+    return {d for d, _ in extract_dates(s)}
+
+
+def _norm(s: str) -> str:
+    return " ".join(s.split()).lower()
+
+
+def check(answer: str, packet: dict, store: Store) -> GateResult:
+    r = GateResult()
+    sents = _sentences(answer)
+    low = answer.lower()
+    found = extract_dates(answer)
+    inf = packet["in_force"]
+
+    # 1. No date the sources don't contain.
+    ok = allowed_dates(packet, store)
+    for d, words in found:
+        if d not in ok:
+            r.violations.append(Violation("unsupported_date", f"Answer says '{words}'; no source notice gives that date."))
+
+    # 2. The date in force must be stated.
+    key_date = inf["date"] or inf["no_later_than"] or inf["no_earlier_than"]
+    if key_date and parse_date(key_date) not in {d for d, _ in found}:
+        r.violations.append(Violation("missing_date", f"Answer leaves out {key_date}, the date in force ({inf['notice']})."))
+
+    # 3. "The earlier of" keeps both terms and is never stated as a fixed date.
+    if inf["kind"] == "earlier_of":
+        for term in inf["open_terms"]:
+            event_tail = " ".join(term.split()[-2:]).lower()
+            if event_tail not in low:
+                r.violations.append(Violation(
+                    "dropped_condition",
+                    f"Answer drops the condition '{term}'. The rule says: {inf['text']}."))
+        if inf["no_later_than"]:
+            target = parse_date(inf["no_later_than"])
+            for s in sents:
+                if target in _claim_dates(s, packet) and not any(h in s.lower() for h in HEDGES):
+                    r.violations.append(Violation(
+                        "collapsed_deadline",
+                        f"Answer states {inf['no_later_than']} as a fixed date in: \"{s.rstrip('.')}\". "
+                        f"It is only the latest possible date."))
+
+    # 4. A pending change is never described without its status.
+    for p in packet["pending"]:
+        pd = parse_date(p["text"]) if parse_date(p["text"]) else None
+        words = STATUS_WORDS[p["status"]]
+        for s in sents:
+            if pd and pd in _claim_dates(s, packet) and not any(w in s.lower() for w in words):
+                r.violations.append(Violation(
+                    "status_dropped",
+                    f"Answer gives {p['text']} without saying it is {p['status']} ({p['notice']}): \"{s}\""))
+
+    # 5. A superseded date is only mentioned as history.
+    for old in packet["superseded"]:
+        od = parse_date(old["text"])
+        for s in sents:
+            if od and od in _claim_dates(s, packet) and not any(m in s.lower() for m in PAST_MARKERS):
+                r.violations.append(Violation(
+                    "stale_date",
+                    f"Answer uses {old['text']}, which {inf['notice']} replaced, as if current: \"{s}\""))
+
+    # 6. Anything in quotation marks must be in a source notice, word for word.
+    bodies = [_norm(n.body) for n in store.notices()]
+    for q in QUOTE_RE.findall(answer):
+        if not any(_norm(q) in b for b in bodies):
+            r.violations.append(Violation("misquote", f"Answer quotes \"{q}\", which no notice says."))
+
+    return r
+
+
+def render_facts(packet: dict) -> str:
+    """The plain fallback: the facts, written by code. Also the mock model's answer."""
+    inf = packet["in_force"]
+    parts = []
+    head = f"{packet['rule_name']}, {packet['label'].lower()}"
+    if inf["kind"] == "earlier_of":
+        parts.append(f"{head}: {inf['text']} ({inf['notice']}, final), so no later than {inf['no_later_than']}.")
+    else:
+        parts.append(f"{head}: {inf['date'] or inf['text']} ({inf['notice']}, final).")
+    verdict = {"yes": "it applies", "no": "it does not apply yet",
+               "depends": "whether it applies depends on " + "; ".join(inf["open_terms"])}[packet["applies_on_date"]]
+    parts.append(f"On {packet['on']}, {verdict}.")
+    for old in packet["superseded"]:
+        parts.append(f"This replaced the previous date of {old['text']} ({old['notice']}).")
+    for p in packet["pending"]:
+        parts.append(f"A {p['status']} change ({p['notice']}) would set {p['text']}, but it is not in force.")
+    return " ".join(parts)

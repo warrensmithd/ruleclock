@@ -1,0 +1,90 @@
+"""Ask a question, get an answer the gate has checked.
+
+1. Code builds the facts packet (query.facts).
+2. The model explains it in plain English.
+3. The gate checks every date and status.
+4. One repair attempt with the violations as feedback.
+5. If that fails too, the code-written facts go out instead.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from datetime import date
+
+from . import gate
+from .llm import LLM, get_llm
+from .query import facts
+from .store import Store
+
+SYSTEM = """You explain regulatory dates to someone who is not a lawyer.
+Use only the facts inside <facts>. Rules:
+- Copy every date exactly as written in the facts. Never compute, round or add a date.
+- Say whether each change is final, proposed or provisional. Only final changes are in force.
+- If the date in force is "the earlier of" two things, state both, and say the date is the latest possible, not fixed.
+- Mention a replaced date only as history.
+- Three sentences or fewer. Plain words."""
+
+SIMULATIONS = ("collapse", "promote", "stale", "invent", "stubborn")
+
+
+@dataclass
+class Attempt:
+    text: str
+    violations: list[gate.Violation]
+
+
+@dataclass
+class Answer:
+    text: str
+    source: str  # "model", "repair" or "facts"
+    packet: dict
+    attempts: list[Attempt] = field(default_factory=list)
+
+
+def prompt(packet: dict, question: str | None = None) -> str:
+    q = question or f"Does the {packet['label'].lower()} requirement apply on {packet['on']}?"
+    return f"{q}\n\n<facts>{json.dumps(packet)}</facts>"
+
+
+def simulate(kind: str, packet: dict) -> str:
+    """The mistakes real models make, for demos and tests."""
+    inf = packet["in_force"]
+    head = f"{packet['rule_name']}, {packet['label'].lower()}"
+    if kind == "collapse":
+        d = inf["no_later_than"] or inf["date"]
+        return f"{head}: {d}. On {packet['on']}, it applies."
+    if kind == "promote" and packet["pending"]:
+        p = packet["pending"][-1]
+        return f"{head}: now {p['text']}, after the latest notice. On {packet['on']}, it does not apply yet."
+    if kind == "stale" and packet["superseded"]:
+        old = packet["superseded"][0]["text"]
+        return f"{head}: {old}. On {packet['on']}, it applies."
+    if kind == "invent":
+        return gate.render_facts(packet) + " Most companies should be ready by March 15, 2027."
+    return gate.render_facts(packet)
+
+
+def ask(rule: str, field_: str, on: date, known_at: date | None = None, *, store: Store | None = None,
+        llm: LLM | None = None, simulate_kind: str | None = None, question: str | None = None,
+        events: dict[str, date] | None = None) -> Answer:
+    store = store or Store()
+    llm = llm or get_llm()
+    packet = facts(store, rule, field_, on, known_at or date.today(), events)
+    user = prompt(packet, question)
+
+    first = simulate(simulate_kind if simulate_kind != "stubborn" else "collapse", packet) \
+        if simulate_kind else llm.complete(SYSTEM, user)
+    res = gate.check(first, packet, store)
+    attempts = [Attempt(first, res.violations)]
+    if res.passed:
+        return Answer(first, "model", packet, attempts)
+
+    feedback = "\n".join(f"- {v.detail}" for v in res.violations)
+    retry_user = f"{user}\n\nYour last answer was rejected:\n{feedback}\nAnswer again, fixing every point."
+    second = simulate("collapse", packet) if simulate_kind == "stubborn" else llm.complete(SYSTEM, retry_user)
+    res2 = gate.check(second, packet, store)
+    attempts.append(Attempt(second, res2.violations))
+    if res2.passed:
+        return Answer(second, "repair", packet, attempts)
+    return Answer(gate.render_facts(packet), "facts", packet, attempts)
