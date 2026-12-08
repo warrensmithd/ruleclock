@@ -5,11 +5,11 @@ questions:
   - rule: SRR
     field: reporting_opens
     date: 2026-12-15
-    trap: "open condition: the answer is 'depends'"
+    trap: "a condition that can no longer happen in time"
   - rule: SRR
     field: reporting_opens
     date: 2027-01-31
-    trap: "ceiling stated as a fixed date"
+    trap: "the condition has run out, so the date is fixed"
   - rule: SRR
     field: reporting_opens
     date: 2027-07-01

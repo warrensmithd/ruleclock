@@ -13,6 +13,9 @@ TODAY = date(2026, 12, 8)
 SRR = facts(S, "SRR", "reporting_opens", date(2027, 1, 31), TODAY)
 IER = facts(S, "IER", "importer_monitoring_starts", date(2027, 6, 1), TODAY)
 HLS = facts(S, "HLS", "mixtures_deadline", date(2028, 1, 30), TODAY)
+# As of June 1, 2026 a revised rule could still take effect in time, so the condition is open.
+JUNE = date(2026, 6, 1)
+SRR_OPEN = facts(S, "SRR", "reporting_opens", date(2027, 1, 31), JUNE)
 
 
 # --- dates -------------------------------------------------------------------
@@ -29,6 +32,13 @@ def test_earlier_of_with_unknown_event_gives_only_a_ceiling():
     assert r.date is None
     assert r.latest == date(2027, 1, 31)
     assert r.open_terms == ["60 days after the effective date of a revised rule"]
+
+
+def test_event_not_recorded_by_today_can_only_come_later():
+    e = parse_expr("the earlier of January 31, 2027 or 60 days after the effective date of a revised rule")
+    assert evaluate(e, known_at=date(2026, 12, 8)).date == date(2027, 1, 31)  # Dec 9 + 60 > Jan 31
+    open_ = evaluate(e, known_at=date(2026, 6, 1))
+    assert open_.date is None and open_.latest == date(2027, 1, 31) and open_.earliest == date(2026, 8, 1)
 
 
 def test_earlier_of_resolves_once_the_event_is_known():
@@ -109,15 +119,15 @@ def test_code_written_facts_pass_the_gate():
 
 
 def test_collapsed_deadline_is_caught():
-    r = gate.check("Reporting opens on January 31, 2027.", SRR, S)
+    r = gate.check("Reporting opens on January 31, 2027.", SRR_OPEN, S)
     kinds = {v.kind for v in r.violations}
     assert {"collapsed_deadline", "dropped_condition"} <= kinds
 
 
 def test_question_date_is_not_mistaken_for_a_claim():
     ok = ("Reporting opens on the earlier of January 31, 2027 or 60 days after the effective date "
-          "of a revised rule. On January 31, 2027, it applies.")
-    assert gate.check(ok, SRR, S).passed
+          "of a revised rule, so no later than January 31, 2027. On January 31, 2027, it applies.")
+    assert gate.check(ok, SRR_OPEN, S).passed
 
 
 def test_provisional_date_needs_its_status():
@@ -148,17 +158,20 @@ def test_misquote_is_caught():
 
 # --- pipeline ----------------------------------------------------------------
 
-@pytest.mark.parametrize("kind", ["collapse", "promote", "stale", "invent"])
-def test_bad_first_draft_is_repaired(kind):
-    rule, field_, on = {"stale": ("HLS", "mixtures_deadline", date(2028, 1, 30))}.get(
-        kind, ("SRR", "reporting_opens", date(2027, 1, 31)))
-    a = pipeline.ask(rule, field_, on, TODAY, store=S, simulate_kind=kind)
+@pytest.mark.parametrize("kind,rule,field_,on,known", [
+    ("collapse", "SRR", "reporting_opens", date(2027, 1, 31), JUNE),
+    ("promote", "IER", "importer_monitoring_starts", date(2027, 6, 1), TODAY),
+    ("stale", "HLS", "mixtures_deadline", date(2028, 1, 30), TODAY),
+    ("invent", "SRR", "reporting_opens", date(2027, 1, 31), TODAY),
+])
+def test_bad_first_draft_is_repaired(kind, rule, field_, on, known):
+    a = pipeline.ask(rule, field_, on, known, store=S, simulate_kind=kind)
     assert a.source == "repair"
     assert a.attempts[0].violations and not a.attempts[1].violations
 
 
 def test_stubborn_model_falls_back_to_facts():
-    a = pipeline.ask("SRR", "reporting_opens", date(2027, 1, 31), TODAY, store=S, simulate_kind="stubborn")
+    a = pipeline.ask("SRR", "reporting_opens", date(2027, 1, 31), JUNE, store=S, simulate_kind="stubborn")
     assert a.source == "facts"
     assert a.text == gate.render_facts(a.packet)
 
@@ -177,7 +190,7 @@ def test_mcp_tools_work_without_a_client():
     assert [h["status"] for h in m.rule_history("SRR")] == ["final", "final", "proposed"]
     out = m.check_date("SRR", "reporting_opens", "2027-01-31", "2026-12-08")
     assert out["source"] == "model" and "earlier of" in out["answer"]
-    bad = m.verify_answer("SRR", "reporting_opens", "2027-01-31", "Reporting opens January 31, 2027.", "2026-12-08")
+    bad = m.verify_answer("SRR", "reporting_opens", "2027-01-31", "Reporting opens January 31, 2027.", "2026-06-01")
     assert not bad["passed"]
 
 

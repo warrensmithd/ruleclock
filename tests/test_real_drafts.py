@@ -109,14 +109,23 @@ NAIVE_DRAFTS = [
 ]
 
 
-@pytest.mark.parametrize("rule,field_,on,text", NAIVE_DRAFTS)
+@pytest.mark.parametrize("rule,field_,on,text", NAIVE_DRAFTS[:4])
 def test_correct_naive_drafts_pass(rule, field_, on, text):
     r = gate.check(text, facts(S, rule, field_, on, TODAY), S)
     assert r.passed, [v.detail for v in r.violations]
 
 
+def test_depends_draft_is_stale_once_code_knows_the_event_did_not_happen():
+    # The model hedged with a cutoff in the past. As of Dec 8 no revised rule is recorded,
+    # so reporting cannot be open on Dec 15: the answer is "no", and October 16 is not a fact.
+    rule, field_, on, text = NAIVE_DRAFTS[4]
+    p = facts(S, rule, field_, on, TODAY)
+    assert p["applies_on_date"] == "no"
+    assert any(v.kind == "unsupported_date" for v in gate.check(text, p, S).violations)
+
+
 def test_code_computes_the_event_cutoff():
-    p = facts(S, "SRR", "reporting_opens", date(2026, 12, 15), TODAY)
+    p = facts(S, "SRR", "reporting_opens", date(2026, 12, 15), date(2026, 6, 1))
     assert p["applies_on_date"] == "depends"
     assert p["applies_only_if"] == [{"event": "the effective date of a revised rule", "on_or_before": "October 16, 2026"}]
     assert gate.check(gate.render_facts(p), p, S).passed
@@ -137,3 +146,49 @@ def test_raw_prompt_gives_notices_not_computed_facts():
     assert "Notice SRR-2" in text and "status: final" in text
     assert "SRR-3" not in text  # published after known_at
     assert "no_later_than" not in text and "<facts>" not in text
+
+
+# From the raw-notice run (2026-12-08): the model read the notices itself.
+RAW_SRR = ("Yes, most likely. Notice SRR-2 (final) says the reporting period opens on the earlier of January 31, "
+           "2027 or 60 days after a revised rule takes effect. No revised rule is final yet. The July 1, 2027 date "
+           "in SRR-3 is only a proposal and changes nothing now. Comments on it aren't even due until January 9, "
+           "2027.\n\nA revised rule would need to take effect by December 2, 2026 to open the period sooner, and "
+           "that date has passed. So the period opens on January 31, 2027, unless the notices change before then.")
+RAW_IER = ("Not as things stand. The question's date, February 1, 2029, doesn't match either date in the notices."
+           "\n\n- The adopted rule (IER-1, final) says importer monitoring and reporting obligations apply from "
+           "January 1, 2027.\n- A provisional agreement (IER-2) would move that date to January 1, 2029. It is not "
+           "yet formally adopted, so the current date of January 1, 2027 still applies.\n\nUnder the current rule, "
+           "the obligations begin on January 1, 2027, about three weeks from today, and they would already be in "
+           "force by February 1, 2029. If the delay is adopted, they would start January 1, 2029, which is also "
+           "before February 1, 2029. Either way, the requirement would apply on that date, though it would not "
+           "begin on it.")
+RAW_HLS = ("No, not yet. The mixtures deadline was moved from January 19, 2028 to May 19, 2028 by Notice HLS-2 "
+           "(published January 15, 2026). On January 30, 2028, the requirement has not yet taken effect, so mixtures "
+           "labels and safety data sheets don't need to be updated until May 19, 2028.\n\nIf you meant \"has it "
+           "been met by then,\" the deadline is still about four months after that date.")
+
+
+def test_model_reasoning_the_code_now_matches_passes():
+    p = facts(S, "SRR", "reporting_opens", date(2027, 1, 31), TODAY)
+    assert p["in_force"]["date"] == "January 31, 2027"
+    assert p["condition_ruled_out"][0]["event_needed_by"] == "December 2, 2026"
+    r = gate.check(RAW_SRR, p, S)
+    assert r.passed, [v.detail for v in r.violations]
+
+
+def test_wrong_opening_verdict_is_caught():
+    p = facts(S, "IER", "importer_monitoring_starts", date(2029, 2, 1), TODAY)
+    r = gate.check(RAW_IER, p, S)
+    assert [v.kind for v in r.violations] == ["verdict_contradicted"]
+
+
+def test_unattributed_quote_is_not_a_misquote():
+    p = facts(S, "HLS", "mixtures_deadline", date(2028, 1, 30), TODAY)
+    r = gate.check(RAW_HLS, p, S)
+    assert r.passed, [v.detail for v in r.violations]
+
+
+def test_hypothetical_still_needs_some_marker():
+    p = facts(S, "IER", "importer_monitoring_starts", date(2027, 6, 1), TODAY)
+    r = gate.check("Monitoring starts January 1, 2027. The start moves to January 1, 2029.", p, S)
+    assert any(v.kind == "status_dropped" for v in r.violations)

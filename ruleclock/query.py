@@ -28,7 +28,7 @@ def facts(store: Store, rule: str, field: str, on: date, known_at: date,
         raise QueryError(f"No final notice sets {rule}.{field} yet")
     cur = finals[-1]
     expr = parse_expr(cur["text"])
-    res = evaluate(expr, events)
+    res = evaluate(expr, events, known_at)
     pending = [r for r in rows if r["action"] in STATUS_WORDS and r["published"] > cur["published"]]
     notice = store.notice(cur["notice_id"])
 
@@ -43,11 +43,17 @@ def facts(store: Store, rule: str, field: str, on: date, known_at: date,
 
     # When the answer depends on an event, code works out the cutoff so the model never has to:
     # "it applies on `on` only if the event happened on or before this date".
-    cutoffs = []
-    if applies == "depends":
-        for t in getattr(expr, "terms", ()):
-            if isinstance(t, Relative) and t.event not in (events or {}):
-                cutoffs.append({"event": t.event, "on_or_before": fmt(on - timedelta(days=t.days))})
+    cutoffs, ruled_out = [], []
+    for t in getattr(expr, "terms", ()):
+        if not isinstance(t, Relative) or t.event in (events or {}):
+            continue
+        if applies == "depends":
+            cutoffs.append({"event": t.event, "on_or_before": fmt(on - timedelta(days=t.days))})
+        if res.date and expr.kind == "earlier_of":
+            # The condition can no longer bite: it would have needed the event by this date.
+            ruled_out.append({"term": f"{t.days} days after {t.event}", "event": t.event,
+                              "event_needed_by": fmt(res.date - timedelta(days=t.days)),
+                              "not_recorded_by": fmt(known_at)})
 
     return {
         "rule": rule,
@@ -69,6 +75,7 @@ def facts(store: Store, rule: str, field: str, on: date, known_at: date,
         },
         "applies_on_date": applies,
         "applies_only_if": cutoffs,
+        "condition_ruled_out": ruled_out,
         "superseded": [{"notice": r["notice_id"], "text": r["text"],
                         "published": fmt(date.fromisoformat(r["published"]))} for r in finals[:-1]],
         "pending": [{"notice": r["notice_id"], "status": r["action"], "text": r["text"],
@@ -85,6 +92,7 @@ def allowed_dates(packet: dict, store: Store) -> set[date]:
         for item in packet[key]:
             texts += [item.get("text", ""), item["published"]]
     texts += [c["on_or_before"] for c in packet.get("applies_only_if", [])]
+    texts += [c["event_needed_by"] for c in packet.get("condition_ruled_out", [])]
     for k in ("date", "no_later_than", "no_earlier_than"):
         if packet["in_force"][k]:
             texts.append(packet["in_force"][k])

@@ -20,6 +20,10 @@ VERDICT_WORDS = ("appl", "in effect", "required", "in force", "already", "open b
 PAST_MARKERS = ("previous", "originally", "earlier date", "was ", "replac", "moved", "delay", "extend",
                 "instead of", "rather than", "superseded", "no longer")
 QUOTE_RE = re.compile(r"[\"“]([^\"”]+)[\"”]")
+ATTRIBUTION = ("says", "said", "states", "stated", "reads", "notice", "according to", "wrote", "provides")
+HYPOTHETICAL = ("would", "if adopted", "is adopted", "if it is adopted", "once adopted", "if the delay",
+                "pending", "if approved", "if finalized")
+VERDICT_LEAD = re.compile(r"^\W*(yes|no|not)\b", re.I)
 MIN_QUOTE_WORDS = 4  # shorter quoted text is a term ("no later than"), not a quotation
 
 
@@ -98,7 +102,7 @@ def check(answer: str, packet: dict, store: Store) -> GateResult:
     #    ("IER-2 would move the start to January 1, 2029. It is only provisional.").
     for p in packet["pending"]:
         pd = parse_date(p["text"]) if parse_date(p["text"]) else None
-        words = STATUS_WORDS[p["status"]]
+        words = STATUS_WORDS[p["status"]] + HYPOTHETICAL
         for i, s in enumerate(sents):
             window = " ".join(sents[i:i + 2]).lower()
             if pd and pd in _claim_dates(s, packet) and not any(w in window for w in words):
@@ -115,10 +119,23 @@ def check(answer: str, packet: dict, store: Store) -> GateResult:
                     "stale_date",
                     f"Answer uses {old['text']}, which {inf['notice']} replaced, as if current: \"{s}\""))
 
-    # 6. Anything in quotation marks must be in a source notice, word for word.
+    # 6. The opening verdict must match the computed one.
+    lead = VERDICT_LEAD.match(answer)
+    if lead:
+        said_yes = lead.group(1).lower() == "yes"
+        truth = packet["applies_on_date"]
+        if (truth == "yes" and not said_yes) or (truth == "no" and said_yes):
+            first = sents[0] if sents else answer[:80]
+            r.violations.append(Violation(
+                "verdict_contradicted",
+                f"Answer opens \"{first}\", but on {packet['on']} the answer is {truth}."))
+
+    # 7. Anything in quotation marks must be in a source notice, word for word.
     bodies = [_norm(n.body) for n in store.notices()]
-    for q in QUOTE_RE.findall(answer):
-        if len(q.split()) >= MIN_QUOTE_WORDS and not any(_norm(q) in b for b in bodies):
+    for m in QUOTE_RE.finditer(answer):
+        q, before = m.group(1), answer[max(0, m.start() - 40):m.start()].lower()
+        attributed = any(a in before for a in ATTRIBUTION)  # a misquote is a quote put in a source's mouth
+        if attributed and len(q.split()) >= MIN_QUOTE_WORDS and not any(_norm(q) in b for b in bodies):
             r.violations.append(Violation("misquote", f"Answer quotes \"{q}\", which no notice says."))
 
     return r
@@ -129,7 +146,12 @@ def render_facts(packet: dict) -> str:
     inf = packet["in_force"]
     parts = []
     head = f"{packet['rule_name']}, {packet['label'].lower()}"
-    if inf["kind"] == "earlier_of":
+    if inf["kind"] == "earlier_of" and inf["date"]:
+        parts.append(f"{head}: {inf['text']} ({inf['notice']}, final).")
+        for c in packet.get("condition_ruled_out", []):
+            parts.append(f"The condition could only matter if {c['event']} came by {c['event_needed_by']}, "
+                         f"and none is recorded by {c['not_recorded_by']}, so the date is {inf['date']}.")
+    elif inf["kind"] == "earlier_of":
         parts.append(f"{head}: {inf['text']} ({inf['notice']}, final), so no later than {inf['no_later_than']}.")
     else:
         parts.append(f"{head}: {inf['date'] or inf['text']} ({inf['notice']}, final).")

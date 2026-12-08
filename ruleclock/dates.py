@@ -112,7 +112,9 @@ class Resolved:
     open_terms: list[str] = field(default_factory=list)  # parts still waiting on an event
 
 
-def evaluate(expr: Expr, events: dict[str, date] | None = None) -> Resolved:
+def evaluate(expr: Expr, events: dict[str, date] | None = None, known_at: date | None = None) -> Resolved:
+    """Resolve an expression. With `known_at`, an event not in `events` is taken not to have
+    happened by that day, so it can only fall after it: the store is the record of what happened."""
     events = events or {}
     if isinstance(expr, Absolute):
         return Resolved(expr.on, expr.on, expr.on)
@@ -120,18 +122,24 @@ def evaluate(expr: Expr, events: dict[str, date] | None = None) -> Resolved:
         if expr.event in events:
             d = events[expr.event] + timedelta(days=expr.days)
             return Resolved(d, d, d)
-        return Resolved(None, open_terms=[f"{expr.days} days after {expr.event}"])
-    parts = [evaluate(t, events) for t in expr.terms]
+        soonest = known_at + timedelta(days=1 + expr.days) if known_at else None
+        return Resolved(None, earliest=soonest, open_terms=[f"{expr.days} days after {expr.event}"])
+    parts = [evaluate(t, events, known_at) for t in expr.terms]
     known = [p.date for p in parts if p.date]
-    open_terms = [o for p in parts for o in p.open_terms]
+    unresolved = [p for p in parts if not p.date]
+    open_terms = [o for p in unresolved for o in p.open_terms]
     if isinstance(expr, EarlierOf):
         latest = min(known) if known else None
-        if not open_terms:
+        if not unresolved:
             return Resolved(latest, latest, latest)
-        # An unknown term can only pull the date earlier, never later.
-        return Resolved(None, latest=latest, open_terms=open_terms)
-    earliest = max(known) if known else None
-    if not open_terms:
+        if latest and all(p.earliest and p.earliest > latest for p in unresolved):
+            # Every open term can now only land after the known date, so it can't be the earlier one.
+            return Resolved(latest, latest, latest)
+        floors = [p.earliest for p in unresolved if p.earliest]
+        soonest = min(floors) if floors and len(floors) == len(unresolved) else None
+        return Resolved(None, latest=latest, earliest=soonest, open_terms=open_terms)
+    earliest = max(known + [p.earliest for p in unresolved if p.earliest]) if (known or unresolved) else None
+    if not unresolved:
         return Resolved(earliest, earliest, earliest)
     return Resolved(None, earliest=earliest, open_terms=open_terms)
 
