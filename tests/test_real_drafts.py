@@ -234,3 +234,10 @@ def test_question_asks_in_effect_not_start_date():
 
     q = question_for(facts(S, "SRR", "reporting_opens", date(2027, 7, 1), TODAY))
     assert q.startswith("On July 1, 2027, is the requirement") and "already in effect" in q
+
+
+def test_pending_date_marked_not_in_force_passes():
+    p = facts(S, "SRR", "reporting_opens", date(2027, 1, 31), TODAY)
+    text = ("Yes. SRR-2 (final) sets the earlier of January 31, 2027 or 60 days after a revised rule takes effect. "
+            "SRR-3 is only a proposal. It says it changes nothing now. So its July 1, 2027 date is not in force.")
+    assert gate.check(text, p, S).passed

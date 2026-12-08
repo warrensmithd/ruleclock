@@ -21,7 +21,7 @@ PAST_MARKERS = ("previous", "originally", "earlier date", "was ", "replac", "mov
                 "instead of", "rather than", "superseded", "no longer", "pushed", "had set", "earlier notice")
 QUOTE_RE = re.compile(r"[\"“]([^\"”]+)[\"”]")
 ATTRIBUTION = ("says", "said", "states", "stated", "reads", "notice", "according to", "wrote", "provides")
-HYPOTHETICAL = ("would", "if adopted", "is adopted", "if it is adopted", "once adopted", "if the delay",
+HYPOTHETICAL = ("not in force", "not yet in force", "not final", "would", "if adopted", "is adopted", "if it is adopted", "once adopted", "if the delay",
                 "pending", "if approved", "if finalized")
 VERDICT_LEAD = re.compile(r"^\W*(yes|no|not)\b", re.I)
 MIN_QUOTE_WORDS = 4  # shorter quoted text is a term ("no later than"), not a quotation
