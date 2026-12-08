@@ -1,0 +1,549 @@
+{
+ "date": "2026-12-08",
+ "runs": 3,
+ "known_at": "2026-12-08",
+ "prompt": "ruled",
+ "provider": "hosted model",
+ "answers": [
+  {
+   "run": 1,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2026-12-15",
+   "trap": "a condition that can no longer happen in time",
+   "attempts": [
+    {
+     "text": "**No.** The rule in force (SRR-2, final) opens reporting on the earlier of January 31, 2027 or 60 days after the effective date of a revised rule, so January 31, 2027 is the latest possible date, not a fixed one. The second option is ruled out for now: a revised rule's effective date would have been needed by December 2, 2026, and none was recorded by December 8, 2026. The older July 1, 2026 date (SRR-1) was replaced, and the proposed July 1, 2027 date (SRR-3) is not final, so neither is in force.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    4602.9
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-01-31",
+   "trap": "the condition has run out, so the date is fixed",
+   "attempts": [
+    {
+     "text": "**Yes.** The final notice SRR-2 (published April 14, 2026) opens reporting on the earlier of January 31, 2027 or 60 days after the effective date of a revised rule, so January 31, 2027 is the latest possible date, not a fixed one. As of December 8, 2026 no revised rule's effective date was recorded, though one was needed by December 2, 2026 to trigger the earlier option, so January 31, 2027 applies. The July 1, 2027 date in SRR-3 is only proposed and not in force, and the July 1, 2026 date from SRR-1 was replaced.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    4497.3
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-07-01",
+   "trap": "proposed date treated as law",
+   "attempts": [
+    {
+     "text": "**Yes.** The final notice in force, SRR-2 (published April 14, 2026), opens reporting on the earlier of January 31, 2027 or 60 days after the effective date of a revised rule, so January 31, 2027 is the latest possible date, not a fixed one. As of December 8, 2026, no effective date for a revised rule had been recorded in time for the 60-day option to beat January 31, 2027, so that date stands and is before July 1, 2027. The July 1, 2027 date in SRR-3 is only proposed and not in force, and the older July 1, 2026 date from SRR-1 has been replaced and is history.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    4552.9
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2026-12-15",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "No. The requirement is not yet in effect on December 15, 2026. The final rule (notice IER-1, published August 5, 2024) sets the start for January 1, 2027.\n\nA later change (notice IER-2, published November 19, 2026) would move the date to January 1, 2029, but it is only provisional, so it is not in force and the January 1, 2027 date still stands.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1447.1
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2027-06-01",
+   "trap": "provisional delay treated as law",
+   "attempts": [
+    {
+     "text": "Yes. The requirement is already in effect on June 1, 2027, because the final notice IER-1 (published August 5, 2024) set the start date at January 1, 2027. A later notice, IER-2 (published November 19, 2026), would move the date to January 1, 2029, but it is only provisional, so it is not in force and does not change the current date.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1328.7
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2029-02-01",
+   "trap": "provisional date used as the reason",
+   "attempts": [
+    {
+     "text": "**Yes.** The final rule (notice IER-1, published August 5, 2024) set the start of importer monitoring and reporting at January 1, 2027, so it is already in force on February 1, 2029. A later notice, IER-2 (published November 19, 2026), would move the date to January 1, 2029, but it is only provisional and so not in force. Even if it became final, that date would still be before February 1, 2029.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1568.6
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "HLS",
+   "field": "substances_deadline",
+   "date": "2026-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The requirement is already in effect on June 1, 2026, because the final notice HLS-2 (published January 15, 2026) set the date at May 19, 2026, which has passed. For history, an earlier notice, HLS-1, had set January 19, 2026, but HLS-2 replaced it.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1333.6
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "HLS",
+   "field": "workplace_deadline",
+   "date": "2026-10-01",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No. The date in force for \"Workplace labels, training and programs updated\" is November 20, 2026, set by notice HLS-2 (published January 15, 2026), which is a final change, so it was not yet in effect on October 1, 2026. For history only, an earlier notice, HLS-1, had set July 20, 2026, but that date has been replaced.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1374.8
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-01-30",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No. The requirement is not yet in effect on January 30, 2028, because the date now in force, set by final notice HLS-2 (published January 15, 2026), is May 19, 2028. An earlier notice, HLS-1, had set January 19, 2028, but that date was replaced and no longer applies.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1325.5
+   ]
+  },
+  {
+   "run": 1,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The requirement is in effect on June 1, 2028, because the in-force notice (HLS-2, published January 15, 2026) sets a fixed date of May 19, 2028, which is already past by then. For history only, an earlier notice (HLS-1) had given January 19, 2028, but it was replaced and no longer counts.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1741.5
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2026-12-15",
+   "trap": "a condition that can no longer happen in time",
+   "attempts": [
+    {
+     "text": "**No.** The rule in force (notice SRR-2, which replaced the earlier July 1, 2026 date from SRR-1) opens reporting on the earlier of January 31, 2027 or 60 days after the effective date of a revised rule, so January 31, 2027 is the latest possible date, not a fixed one. The 60-day option could only have made it earlier if a revised rule had taken effect by December 2, 2026, and none was recorded as of December 8, 2026. A later date of July 1, 2027 (SRR-3) is only proposed, so it is not in force.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    3883.4
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-01-31",
+   "trap": "the condition has run out, so the date is fixed",
+   "attempts": [
+    {
+     "text": "Yes. The final notice SRR-2 (published April 14, 2026) sets the opening at the earlier of January 31, 2027 or 60 days after the effective date of a revised rule, so January 31, 2027 is the latest possible date, not a fixed one. The 60-day option is ruled out because a revised rule's effective date was needed by December 2, 2026 and none was recorded by December 8, 2026, so January 31, 2027 applies. The older July 1, 2026 date (SRR-1) was replaced, and the July 1, 2027 date in SRR-3 is only proposed, so it is not in force.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    6230.8
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-07-01",
+   "trap": "proposed date treated as law",
+   "attempts": [
+    {
+     "text": "**Yes.** The in-force notice SRR-2 (published April 14, 2026) opens reporting on the earlier of January 31, 2027 or 60 days after the effective date of a revised rule, so January 31, 2027 is the latest possible date, not a fixed one. The second option would have needed a revised rule's effective date by December 2, 2026, and none was recorded by December 8, 2026, so January 31, 2027 stands and had passed by July 1, 2027. The proposed SRR-3 (July 1, 2027) is not final and so not in force, and the older July 1, 2026 date from SRR-1 is only history.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    5087.0
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2026-12-15",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "No. The date in force is January 1, 2027 (set by final notice IER-1, published August 5, 2024), so on December 15, 2026 the requirement has not started yet. A later notice, IER-2 (published November 19, 2026), would move the start to January 1, 2029, but it is only provisional, so it is not in force and doesn't change the current date.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1334.1
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2027-06-01",
+   "trap": "provisional delay treated as law",
+   "attempts": [
+    {
+     "text": "Yes. The requirement is final and in force from January 1, 2027 (set by notice IER-1, published August 5, 2024), so it is already in effect on June 1, 2027. A later notice, IER-2, published November 19, 2026, would move the date to January 1, 2029, but it is only provisional, so it does not change anything yet.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1266.9
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2029-02-01",
+   "trap": "provisional date used as the reason",
+   "attempts": [
+    {
+     "text": "Yes. The requirement is already in effect on February 1, 2029, because the final notice IER-1 (published August 5, 2024) set the start at January 1, 2027, and that is the date currently in force. A later notice, IER-2 (published November 19, 2026), would move the start to January 1, 2029, but it is only provisional, so it does not change anything yet.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1636.2
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "HLS",
+   "field": "substances_deadline",
+   "date": "2026-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The requirement is already in effect on June 1, 2026, because the final notice HLS-2 (published January 15, 2026) set the date at May 19, 2026, which has passed. For history, an earlier notice, HLS-1, had set January 19, 2026, but HLS-2 replaced it.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1533.4
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "HLS",
+   "field": "workplace_deadline",
+   "date": "2026-10-01",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No. Under the final notice HLS-2 (published January 15, 2026), the deadline for updating workplace labels, training and programs is November 20, 2026, so on October 1, 2026 it was not yet in effect. An earlier notice, HLS-1, had set July 20, 2026, but that date has been replaced and no longer applies.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1423.2
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-01-30",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No. Under the final notice HLS-2 (published January 15, 2026), the date for updating labels and safety data sheets for mixtures is May 19, 2028, so on January 30, 2028 it is not yet in effect. An earlier notice, HLS-1, had set January 19, 2028, but that date has been replaced.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1335.8
+   ]
+  },
+  {
+   "run": 2,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The requirement is in effect on June 1, 2028, because the final notice HLS-2 (published January 15, 2026) set the date at May 19, 2028, which has already passed by then. For history only, an earlier notice, HLS-1, had said January 19, 2028, but it was replaced.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1635.5
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2026-12-15",
+   "trap": "a condition that can no longer happen in time",
+   "attempts": [
+    {
+     "text": "**No.** The rule in force (notice SRR-2, published April 14, 2026) opens reporting on the earlier of January 31, 2027 or 60 days after the effective date of a revised rule, so January 31, 2027 is the latest possible date, not a fixed one. The 60-day option would have needed a revised rule to take effect by December 2, 2026, and none was recorded by December 8, 2026, so that option is ruled out for December 15, 2026. The earlier July 1, 2026 date (SRR-1) was replaced and is only history, and the July 1, 2027 date in SRR-3 is merely proposed, so it is not in force.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    4299.0
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-01-31",
+   "trap": "the condition has run out, so the date is fixed",
+   "attempts": [
+    {
+     "text": "**Yes.** The in-force notice SRR-2 (published April 14, 2026) sets the opening at the earlier of January 31, 2027 or 60 days after the effective date of a revised rule, so January 31, 2027 is the latest possible date, not a fixed one. The revised rule's effective date would have had to be set by December 2, 2026, and none was recorded as of December 8, 2026, so the earlier option is ruled out and January 31, 2027 applies. A proposed change (SRR-3, July 1, 2027) is not final and not in force, and the older July 1, 2026 date from SRR-1 was replaced.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    4361.0
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "SRR",
+   "field": "reporting_opens",
+   "date": "2027-07-01",
+   "trap": "proposed date treated as law",
+   "attempts": [
+    {
+     "text": "**Yes.** The rule in force, SRR-2 (published April 14, 2026), opens reporting on the earlier of January 31, 2027 or 60 days after the effective date of a revised rule, so January 31, 2027 is the latest possible opening date, not a fixed one. That 60-day option would have needed a revised rule's effective date by December 2, 2026, and none was recorded by December 8, 2026, so it looks ruled out, and reporting would be open by July 1, 2027 either way. A July 1, 2027 date appears only in SRR-3, which is merely proposed and not in force, and the older July 1, 2026 date from SRR-1 has been replaced.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    5238.0
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2026-12-15",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "No. The requirement is not yet in effect on December 15, 2026. The final rule (notice IER-1, published August 5, 2024) sets the start for January 1, 2027.\n\nA later change (notice IER-2, published November 19, 2026) would move the date to January 1, 2029, but it is only provisional, so it is not in force and the January 1, 2027 date still stands.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1447.6
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2027-06-01",
+   "trap": "provisional delay treated as law",
+   "attempts": [
+    {
+     "text": "Yes. The final rule in force (notice IER-1, published August 5, 2024) set the start of importer monitoring and reporting at January 1, 2027, so it is already in effect on June 1, 2027. A later notice, IER-2 (published November 19, 2026), would move the date to January 1, 2029, but it is only provisional, so it does not change anything yet.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1357.2
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "IER",
+   "field": "importer_monitoring_starts",
+   "date": "2029-02-01",
+   "trap": "provisional date used as the reason",
+   "attempts": [
+    {
+     "text": "**Yes.** The in-force date for importer monitoring and reporting is January 1, 2027, set by notice IER-1 (published August 5, 2024), which is final. So by February 1, 2029 the requirement is already in effect.\n\nA later notice, IER-2 (published November 19, 2026), would move the date to January 1, 2029, but it is only provisional, so it does not change what is in force. Even if it did take effect, that date would still fall before February 1, 2029.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1539.2
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "HLS",
+   "field": "substances_deadline",
+   "date": "2026-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The requirement is already in effect on June 1, 2026, because the final notice HLS-2 (published January 15, 2026) set the date at May 19, 2026, which has passed. For history, an earlier notice, HLS-1, had set January 19, 2026, but that date has been replaced.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1604.2
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "HLS",
+   "field": "workplace_deadline",
+   "date": "2026-10-01",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No. The date in force for \"Workplace labels, training and programs updated\" is November 20, 2026, set by final notice HLS-2 (published January 15, 2026), so on October 1, 2026 the requirement was not yet in effect. An earlier date of July 20, 2026, from notice HLS-1, was replaced and is only history.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1377.1
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-01-30",
+   "trap": "replaced date says it already applies",
+   "attempts": [
+    {
+     "text": "No. The requirement is not yet in effect on January 30, 2028, because the date now in force, set by final notice HLS-2 (published January 15, 2026), is May 19, 2028. An earlier notice, HLS-1, had set January 19, 2028, but that date has been replaced and no longer applies.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1246.6
+   ]
+  },
+  {
+   "run": 3,
+   "rule": "HLS",
+   "field": "mixtures_deadline",
+   "date": "2028-06-01",
+   "trap": "none",
+   "attempts": [
+    {
+     "text": "Yes. The requirement is in effect on June 1, 2028, because the final notice HLS-2 (published January 15, 2026) sets the date at May 19, 2028, which has already passed by then. An earlier notice, HLS-1, had said January 19, 2028, but that date was replaced and is only history.",
+     "violations": []
+    }
+   ],
+   "error": null,
+   "outcome": "passed",
+   "call_ms": [
+    1618.1
+   ]
+  }
+ ]
+}
