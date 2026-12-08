@@ -1,0 +1,27 @@
+[project]
+name = "ruleclock"
+version = "0.1.0"
+description = "Regulatory dates as data: the model explains a rule, code decides when it applies."
+requires-python = ">=3.10"
+dependencies = [
+  "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=0.40"]
+openai = ["openai>=1.40"]
+mcp = ["mcp>=1.2"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+ruleclock = "ruleclock.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ruleclock"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
